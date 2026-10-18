@@ -19,6 +19,151 @@ window.sudokuInterop = {
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#1b1b30' : '#6d83f2');
     },
 
+    // Teilen-Dialog des Systems (iPhone: WhatsApp & Co.). Ohne navigator.share wird in die Zwischenablage kopiert.
+    // Ergebnis: 'shared' | 'copied' | 'cancelled' | 'failed'
+    shareText: async function (title, text) {
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: title, text: text });
+                return 'shared';
+            } catch (e) {
+                if (e && e.name === 'AbortError') return 'cancelled';
+                // sonst: Zwischenablage versuchen
+            }
+        }
+        return (await sudokuInterop.copyText(text)) ? 'copied' : 'failed';
+    },
+
+    copyText: async function (text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (e) { }
+        try {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            return ok;
+        } catch (e) { return false; }
+    },
+
+    // Text aus der Zwischenablage (iPhone fragt kurz "Einfügen?"); null, wenn nicht erlaubt.
+    readClipboard: async function () {
+        try { return await navigator.clipboard.readText(); } catch (e) { return null; }
+    },
+
+    // iPhone: Die Bildschirmtastatur schiebt feste Leisten nicht mit nach oben, sondern liegt darüber.
+    // Solange ein Textfeld Fokus hat, bekommt <body> die Klasse "kb-open" (Tab-Leiste weg), und
+    // --vvh hält die sichtbare Höhe, damit Liste und Dialoge nicht unter der Tastatur verschwinden.
+    watchKeyboard: function () {
+        var body = document.body, root = document.documentElement, vv = window.visualViewport;
+        var isField = function (el) {
+            return !!el && (el.tagName === 'TEXTAREA' ||
+                (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color)$/.test(el.type)));
+        };
+        var measure = function () {
+            root.style.setProperty('--vvh', (vv ? vv.height : window.innerHeight) + 'px');
+        };
+
+        document.addEventListener('focusin', function (e) {
+            if (!isField(e.target)) return;
+            measure();
+            body.classList.add('kb-open');
+        });
+        document.addEventListener('focusout', function () {
+            // Wechselt der Fokus von einem Feld zum nächsten, soll die Leiste nicht aufblitzen.
+            setTimeout(function () {
+                if (!isField(document.activeElement)) body.classList.remove('kb-open');
+            }, 60);
+        });
+        if (vv) vv.addEventListener('resize', measure);
+    },
+
+    // Wischen auf Listenzeilen (.shop-item > .row-front): nach links zeigt "Löschen", ganz durchwischen
+    // löscht (ruft OnSwipeDelete(id) auf). Läuft komplett in JS, damit es flüssig bleibt; die Richtung
+    // wird nach ca. 10 px festgelegt, senkrechtes Scrollen (touch-action: pan-y) bleibt dem Browser.
+    initSwipe: function (dotNetRef) {
+        var OPEN = 96, LOCK = 10, FULL = 0.5;
+        var drag = null, opened = null;
+
+        function slide(front, x, animate) {
+            front.style.transition = animate ? 'transform .2s ease' : 'none';
+            front.style.transform = x === 0 ? '' : 'translateX(' + x + 'px)';
+        }
+        function closeOpened() {
+            if (opened) slide(opened, 0, true);
+            opened = null;
+        }
+
+        document.addEventListener('pointerdown', function (e) {
+            var front = e.target.closest ? e.target.closest('.row-front') : null;
+            if (opened && opened !== front) closeOpened();
+            if (!front || (e.pointerType === 'mouse' && e.button !== 0)) return;
+            drag = {
+                front: front, id: e.pointerId, x: e.clientX, y: e.clientY,
+                base: front === opened ? -OPEN : 0, width: front.offsetWidth, mode: null, current: 0
+            };
+        });
+
+        document.addEventListener('pointermove', function (e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (!drag.mode) {
+                if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
+                if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }     // senkrecht: Scrollen
+                drag.mode = 'swipe';
+                try { drag.front.setPointerCapture(e.pointerId); } catch (err) { }
+            }
+            drag.current = Math.max(-drag.width, Math.min(0, drag.base + dx));
+            slide(drag.front, drag.current, false);
+        });
+
+        function finish(e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            var d = drag;
+            drag = null;
+            if (d.mode !== 'swipe') return;
+
+            // Das "click" nach dem Loslassen soll keine Zeile abhaken oder öffnen.
+            var swallow = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+            window.addEventListener('click', swallow, true);
+            setTimeout(function () { window.removeEventListener('click', swallow, true); }, 80);
+
+            if (e.type === 'pointercancel') { slide(d.front, d.base, true); return; }
+            if (d.current < -d.width * FULL) {
+                slide(d.front, -d.width, true);
+                var id = d.front.parentNode.getAttribute('data-id');
+                setTimeout(function () { dotNetRef.invokeMethodAsync('OnSwipeDelete', id); }, 180);
+            } else if (d.current < -OPEN / 2) {
+                slide(d.front, -OPEN, true);
+                opened = d.front;
+            } else {
+                slide(d.front, 0, true);
+                if (opened === d.front) opened = null;
+            }
+        }
+        document.addEventListener('pointerup', finish);
+        document.addEventListener('pointercancel', finish);
+    },
+
+    // Setzt den Text eines Eingabefelds und behält den Fokus (die Tastatur bleibt offen).
+    setValue: function (el, value) {
+        if (!el) return;
+        el.value = value;
+        el.focus();
+    },
+
+    // Scrollt das erste Element zum Selektor sanft ins Bild (z. B. der gerade hinzugefügte Artikel).
+    scrollIntoView: function (selector) {
+        var el = document.querySelector(selector);
+        if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
+
     // Meldet an C#, wenn die App in den Hintergrund geht bzw. wieder sichtbar wird.
     onVisibilityChange: function (dotNetRef) {
         document.addEventListener('visibilitychange', function () {
@@ -90,3 +235,5 @@ window.sudokuInterop = {
         document.body.appendChild(banner);
     }
 };
+
+sudokuInterop.watchKeyboard();

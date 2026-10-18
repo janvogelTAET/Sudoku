@@ -1,21 +1,21 @@
 self.assetsManifest = {
-  "version": "Cix6W+C+",
+  "version": "/2gTOvSi",
   "assets": [
     {
       "hash": "sha256-JFGSVsvsJxVwFSPpHJ/M+Prlec311rqHIw8qysaJK5U=",
       "url": "SudokuWeb.styles.css"
     },
     {
-      "hash": "sha256-qt0zWERTI3mEiQhXoW+rgpU2MRcOye7OIFFONbeuW9E=",
-      "url": "_framework/Microsoft.AspNetCore.Components.Web.mst2bhlk6v.wasm"
+      "hash": "sha256-lFgH/svuPaDsQ+HgKhfPGNNPRBgm8fs5pZjfdcA6Av8=",
+      "url": "_framework/Microsoft.AspNetCore.Components.Web.sksb28mmnn.wasm"
     },
     {
       "hash": "sha256-JmnBR4DcINen5czBo7dWB5Wil0VAtvxF2gFSwXW5Lc0=",
       "url": "_framework/Microsoft.AspNetCore.Components.WebAssembly.26c9tx9k9t.wasm"
     },
     {
-      "hash": "sha256-x9ExzWY0G1fNQTnal7J0AEcyALR61dX4yghMHAr5bDs=",
-      "url": "_framework/Microsoft.AspNetCore.Components.lxw6a6icv4.wasm"
+      "hash": "sha256-zNrQwFJY1TJdSmdfH20dAMhinBUPlh2DPO7JK/H4JtY=",
+      "url": "_framework/Microsoft.AspNetCore.Components.gvyp2rlec3.wasm"
     },
     {
       "hash": "sha256-3ADlF4CLU1Q+dQbj0MnPVnEJPiA4q4Jv5xxmiGEvBks=",
@@ -62,8 +62,8 @@ self.assetsManifest = {
       "url": "_framework/Microsoft.JSInterop.WebAssembly.imfqvv3x5h.wasm"
     },
     {
-      "hash": "sha256-o3jAa5uJo8m6vR1kPgu6wFq+fYc106oDIRvn5lud2GM=",
-      "url": "_framework/SudokuWeb.h3e4jt6un9.wasm"
+      "hash": "sha256-agE369gglaPRdlY4gOiAW48nx24+ACzb5udKis+3Bg8=",
+      "url": "_framework/SudokuWeb.eaaubhao8c.wasm"
     },
     {
       "hash": "sha256-oZTG8Q9A1OK25lLEJ//PktWyliJckEdCm3HqH/7gynw=",
@@ -90,12 +90,12 @@ self.assetsManifest = {
       "url": "_framework/System.IO.Pipelines.mslxeuynkl.wasm"
     },
     {
-      "hash": "sha256-WCgIpLehMwQAFDR6HfFqiKx+IOQRpeMsnn4LXBdEPY4=",
-      "url": "_framework/System.Linq.0ajbig6o4t.wasm"
+      "hash": "sha256-IYE25/x93ZB2aVXgJZN9hMJq2VYgcdkWtjGyV6qsBjg=",
+      "url": "_framework/System.Linq.tp4p170ud2.wasm"
     },
     {
-      "hash": "sha256-jhhk/aUdoCCrk+I6cBCLD4YTu9Ek9peLsFv4NDwxFYM=",
-      "url": "_framework/System.Memory.qmgd6z2we4.wasm"
+      "hash": "sha256-28rebN+lIr41OeVSi8MheVLzPXzPTpPa2MLIz1WE4ww=",
+      "url": "_framework/System.Memory.f3yxoutq1y.wasm"
     },
     {
       "hash": "sha256-AUh9H4KMFMgWv0ROj41gfS07588GWmmrsXuyfoooljc=",
@@ -106,8 +106,8 @@ self.assetsManifest = {
       "url": "_framework/System.Net.Primitives.xosvhvwc8p.wasm"
     },
     {
-      "hash": "sha256-SuEConTv+iCvjbbHQ+QlZw8LwIz18HrjElLNvqU54Uw=",
-      "url": "_framework/System.Private.CoreLib.y1jdt4jalk.wasm"
+      "hash": "sha256-DhXZwQIqws7Ef2bhgd1d0qrYm19eZnMmF5bOiLO7jsI=",
+      "url": "_framework/System.Private.CoreLib.q21ydp4dyg.wasm"
     },
     {
       "hash": "sha256-7sJGXkzXHiGaV2HWKOPdcyfB+PWFqhlR0ID3gFDcUxY=",
@@ -118,8 +118,8 @@ self.assetsManifest = {
       "url": "_framework/System.Runtime.InteropServices.JavaScript.cqbusmqy15.wasm"
     },
     {
-      "hash": "sha256-O6z0b3g0A/fr2oJNrjXEBdTNoKFvJIid+N3g34lDA7k=",
-      "url": "_framework/System.Runtime.lotqj2sd9x.wasm"
+      "hash": "sha256-TyG8uP6CqAhN56js/qc6wK6Vl5yx2JoT6oe+Lnn/oY4=",
+      "url": "_framework/System.Runtime.blpva59qan.wasm"
     },
     {
       "hash": "sha256-nowVPzdhrYNVwBj7BFC6KceUhojJ5Gz2vZGxT0qFoSA=",
@@ -130,11 +130,15 @@ self.assetsManifest = {
       "url": "_framework/System.Text.Json.omn04oq0a5.wasm"
     },
     {
-      "hash": "sha256-J0h0LpWzXEYF0E+lUOiWbLF6UobUv3nu0XKBs3nMIoQ=",
-      "url": "_framework/System.Text.RegularExpressions.3ddyst6dmo.wasm"
+      "hash": "sha256-au+Y1ciSQ4aWgc/S3RKDAYaama1bayl+fAe6cEnoDgo=",
+      "url": "_framework/System.Text.RegularExpressions.a3uhuoiso5.wasm"
     },
     {
-      "hash": "sha256-DxhRY3vNe85V7OAKM7J55uRFQLY1LPhs+5UBouWAbYg=",
+      "hash": "sha256-8TOdx+WTSrBAkPVcYh/dHgxZeRNAfj3bK1p4ESYA1bo=",
+      "url": "_framework/System.Threading.92ez24v1xd.wasm"
+    },
+    {
+      "hash": "sha256-IHClqW4WSre5CQT07An14bPoZBsywVzf/mzsGFnDqpE=",
       "url": "_framework/blazor.boot.json"
     },
     {
@@ -174,7 +178,7 @@ self.assetsManifest = {
       "url": "apple-touch-icon.png"
     },
     {
-      "hash": "sha256-X14YUz2vr4XSIE+8Oz+VEM8PoAepFVo8hcXHYrPHv6w=",
+      "hash": "sha256-LoTPZA8kQWS1YDLJGAE5X7xoLRyeIoEbWbUnyuRy/PE=",
       "url": "css/app.css"
     },
     {
@@ -194,7 +198,7 @@ self.assetsManifest = {
       "url": "index.html"
     },
     {
-      "hash": "sha256-6X4KOTgpkxnhIow1vj00TUk7U4hNiI6eK+s2Y+xl7yU=",
+      "hash": "sha256-RIEefXBCTAj0Qsbd8OX2gJnqio86HZmPT1rADs63Nc8=",
       "url": "js/interop.js"
     },
     {

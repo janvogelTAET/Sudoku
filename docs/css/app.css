@@ -8,7 +8,7 @@
   --fixed:#2b2d42; --user:#3b6df2; --hint:#16a37a;
   --sel:#dfe6ff; --peer:#eef1ff; --same:#cdd9ff;
   --wrong:#ffd7d7; --wrongink:#e63950;
-  --accent:#6d83f2; --accent2:#8b5cf6;
+  --accent:#6d83f2; --accent2:#8b5cf6; --danger:#e5384f;
   --ok-bg:#dff7ee; --ok-ink:#157a55; --bad-bg:#ffe2e2; --bad-ink:#c0334a;
   --fire1:#ff9a3d; --fire2:#ff5a5f;
   --shadow:0 18px 50px rgba(60,40,120,.28);
@@ -25,7 +25,7 @@
   --fixed:#eceefb; --user:#8fa8ff; --hint:#4fd1a5;
   --sel:#3d4784; --peer:#2d3052; --same:#3e4883;
   --wrong:#58222f; --wrongink:#ff8496;
-  --accent:#8195ff; --accent2:#a07cff;
+  --accent:#8195ff; --accent2:#a07cff; --danger:#d6364c;
   --ok-bg:#16382f; --ok-ink:#6ee0b4; --bad-bg:#4a2030; --bad-ink:#ff9aa9;
   --shadow:0 18px 50px rgba(0,0,0,.5);
   --overlay:rgba(8,8,24,.65);
@@ -42,7 +42,7 @@ body{
   color:var(--ink);
   min-height:100vh;min-height:100dvh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));
+  padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + var(--tabbar-h)) max(12px,env(safe-area-inset-left));
   overflow-x:hidden;overscroll-behavior:none;
 }
 button,select{font-family:inherit;color:inherit;touch-action:manipulation;}
@@ -57,8 +57,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
   background:var(--panel);
   border-radius:26px;
   box-shadow:var(--shadow);
-  padding:14px 14px 16px;
-  margin:10px 0;
+  padding:12px 14px 12px;
+  margin:4px 0;
   outline:none;
   /* Kein Markieren / Lupe / Kontextmenue beim Spielen */
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -90,7 +90,7 @@ h1 .heart{-webkit-text-fill-color:initial;}
 @keyframes pulse{50%{transform:scale(1.35);}}
 
 /* ===== Infozeile: Uhr, Status, Werkzeuge ===== */
-.infobar{display:flex;align-items:center;gap:2px;height:44px;margin-bottom:6px;}
+.infobar{display:flex;align-items:center;gap:2px;height:42px;margin-bottom:4px;}
 .clock{
   flex:none;min-width:72px;height:42px;padding:0 8px;margin-left:-8px;border-radius:14px;background:transparent;
   font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);text-align:left;
@@ -116,8 +116,8 @@ h1 .heart{-webkit-text-fill-color:initial;}
   position:relative;
   aspect-ratio:1/1;
   /* passt in die Hoehe: iPhone SE bis Pro Max ohne Scrollen */
-  width:min(100%,max(240px,calc(100vh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
-  width:min(100%,max(240px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
+  width:min(100%,max(240px,calc(100vh - 302px - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
+  width:min(100%,max(240px,calc(100dvh - 302px - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
   margin:0 auto;
 }
 .board{
@@ -165,9 +165,9 @@ h1 .heart{-webkit-text-fill-color:initial;}
 }
 
 /* ===== Zahlen-Tastatur ===== */
-.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;}
 .num{
-  position:relative;height:52px;border-radius:14px;background:var(--soft);
+  position:relative;height:48px;border-radius:14px;background:var(--soft);
   font-size:25px;font-weight:700;color:var(--accent);
   display:flex;align-items:center;justify-content:center;
   transition:transform .06s,background .15s;
@@ -181,9 +181,9 @@ h1 .heart{-webkit-text-fill-color:initial;}
 .pad.notes-on .num:not(.erase){font-size:20px;font-style:italic;box-shadow:inset 0 0 0 2px var(--accent);}
 
 /* ===== Aktions-Leiste ===== */
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
 .act{
-  background:var(--soft);border-radius:14px;padding:8px 4px;min-height:54px;
+  background:var(--soft);border-radius:14px;padding:6px 4px;min-height:50px;
   font-size:12px;font-weight:600;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   transition:transform .06s,background .15s,opacity .15s;
@@ -355,7 +355,7 @@ h1 .heart{-webkit-text-fill-color:initial;}
 /* ===== iOS-Installationshinweis ===== */
 .install-hint{
   position:fixed;z-index:40;left:50%;transform:translateX(-50%);
-  bottom:calc(env(safe-area-inset-bottom) + 8px);width:calc(100% - 24px);max-width:456px;
+  bottom:calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 8px);width:calc(100% - 24px);max-width:456px;
   display:flex;align-items:center;gap:4px;padding:10px 6px 10px 16px;border-radius:18px;
   background:var(--panel);color:var(--ink);font-size:14px;line-height:1.35;
   box-shadow:0 10px 30px rgba(0,0,0,.35);animation:fade .4s ease;
@@ -378,3 +378,206 @@ h1 .heart{-webkit-text-fill-color:initial;}
   border-radius:50%;animation:spin 1s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Untere Tab-Leiste ===== */
+:root{--tabbar-h:54px;}
+.tab-hidden{display:none;}
+.tabbar{
+  position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;
+  width:100%;max-width:480px;height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  display:flex;padding:0 8px env(safe-area-inset-bottom);
+  background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(40,30,100,.22);
+}
+.tab{
+  position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:transparent;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.2px;
+  transition:color .15s,transform .06s;
+}
+.tab:active{transform:scale(.94);}
+.tab svg{width:24px;height:24px;}
+.tab.on{color:var(--accent);}
+.tab.on::before{
+  content:"";position:absolute;top:0;left:50%;width:30px;height:3px;margin-left:-15px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+.tab-icon{position:relative;display:flex;}
+.tab-badge{
+  position:absolute;top:-5px;left:100%;margin-left:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:linear-gradient(135deg,var(--fire1),var(--fire2));color:#fff;
+  font-size:10.5px;font-style:normal;font-weight:800;line-height:17px;text-align:center;
+  border:2px solid var(--panel);box-sizing:content-box;
+}
+
+/* ===== Einkaufsliste ===== */
+/* Eingabefelder müssen auf dem iPhone markierbar/bedienbar bleiben (die Karten sperren sonst das Markieren). */
+input,textarea{-webkit-user-select:text;user-select:text;font-family:inherit;color:inherit;}
+
+.app.shop{
+  display:flex;flex-direction:column;
+  height:calc(100vh - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);
+  height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);
+  max-height:900px;padding-bottom:0;
+}
+.shop header{flex:none;}
+.head-actions{display:flex;gap:2px;}
+.head-actions .icon-btn:disabled{opacity:.35;pointer-events:none;}
+
+.add-form{flex:none;display:flex;gap:8px;margin:4px 0 0;}
+.add-input{
+  flex:1;min-width:0;height:48px;padding:0 16px;border:none;border-radius:16px;
+  background:var(--soft);font-size:17px;outline:none;
+}
+.add-input::placeholder{color:var(--muted);}
+.add-input:focus{box-shadow:inset 0 0 0 2px var(--accent);}
+.add-btn{
+  flex:none;width:48px;height:48px;border-radius:16px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 14px rgba(109,131,242,.4);
+  display:flex;align-items:center;justify-content:center;transition:transform .06s;
+}
+.add-btn:active{transform:scale(.92);}
+.add-btn svg{width:24px;height:24px;stroke-width:2.4;}
+
+.chips{flex:none;display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:none;height:34px;padding:0 13px;border-radius:17px;background:var(--soft);color:var(--accent);
+  font-size:14px;font-weight:700;white-space:nowrap;transition:transform .06s,background .15s;
+}
+.chip:active{transform:scale(.94);background:var(--soft-press);}
+.chip.suggest{box-shadow:inset 0 0 0 1.5px var(--accent);}
+
+.shop-scroll{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  margin:0 -14px;padding:0 14px calc(14px + 4px);
+}
+.shop-group .section-label{margin:14px 2px 6px;}
+.cat-emoji{font-size:15px;letter-spacing:0;margin-right:2px;}
+.shop-items{list-style:none;margin:0;padding:0;background:var(--soft);border-radius:18px;overflow:hidden;}
+.shop-item{position:relative;overflow:hidden;}
+.row-front{
+  position:relative;display:flex;align-items:center;min-height:56px;padding-left:2px;
+  background:var(--soft);touch-action:pan-y;
+}
+.swipe-action{
+  position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger);color:#fff;
+  font-size:15px;font-weight:800;
+}
+.shop-item+.shop-item{border-top:1px solid var(--line);}
+.shop-item.fresh .row-front{animation:fresh 1.4s ease-out;}
+@keyframes fresh{from{background:var(--sel);}to{background:var(--soft);}}
+
+.check{flex:none;width:52px;height:56px;background:transparent;display:flex;align-items:center;justify-content:center;}
+.box{
+  width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--accent);
+  display:flex;align-items:center;justify-content:center;transition:background .15s,transform .12s;
+}
+.check:active .box{transform:scale(.88);}
+.box svg{width:18px;height:18px;stroke:#fff;stroke-width:3;}
+.shop-item.done .box{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:none;}
+
+.item-main{
+  flex:1;min-width:0;min-height:56px;display:flex;align-items:center;gap:10px;padding:6px 4px 6px 0;
+  background:transparent;text-align:left;font-size:17px;font-weight:600;
+}
+.item-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.item-name{overflow-wrap:anywhere;}
+.item-note{font-size:13px;font-weight:500;color:var(--muted);}
+.qty{
+  flex:none;padding:3px 10px;border-radius:12px;background:var(--panel);color:var(--accent);
+  font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.del{flex:none;width:44px;height:56px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;opacity:.7;}
+.del svg{width:18px;height:18px;}
+.del:active{opacity:1;color:var(--bad-ink);}
+.shop-item.done .item-name{text-decoration:line-through;color:var(--muted);font-weight:500;}
+.shop-item.done .qty{opacity:.6;}
+
+.done-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 2px 6px;min-height:36px;}
+.done-toggle{
+  background:transparent;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  padding:8px 4px 8px 0;display:flex;align-items:center;gap:6px;
+}
+.done-toggle .chev{display:inline-block;font-size:20px;line-height:1;transition:transform .15s;}
+.done-toggle .chev.open{transform:rotate(90deg);}
+.link-btn{background:transparent;color:var(--bad-ink);font-size:14px;font-weight:700;padding:8px 6px;border-radius:10px;}
+.link-btn:active{background:var(--soft);}
+
+.empty{text-align:center;padding:36px 18px 20px;color:var(--muted);}
+.empty-emoji{font-size:64px;line-height:1;margin-bottom:8px;animation:wiggle 2.4s ease-in-out infinite;}
+.empty b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px;}
+.empty p{margin:0 0 16px;font-size:15px;line-height:1.45;}
+
+.snackbar{
+  position:fixed;z-index:60;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 10px);width:calc(100% - 24px);max-width:456px;
+  display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;min-height:50px;border-radius:16px;
+  background:var(--ink);color:var(--panel);font-size:15px;font-weight:600;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);animation:snack-in .25s cubic-bezier(.2,.9,.3,1);
+}
+.snack-text{flex:1;min-width:0;}
+.snack-action{background:transparent;color:var(--fire1);font-size:15px;font-weight:800;padding:10px 12px;border-radius:12px;}
+.snack-action:active{background:rgba(255,255,255,.15);}
+@keyframes snack-in{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+
+/* Bearbeiten- und Einfügen-Dialog */
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px;flex:1;min-width:0;}
+.field span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-left:2px;}
+.field input,.paste-area{
+  width:100%;border:none;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:17px;outline:none;
+}
+.field input:focus,.paste-area:focus{box-shadow:inset 0 0 0 2px var(--accent);}
+.paste-area{display:block;resize:none;min-height:150px;line-height:1.4;margin-bottom:2px;}
+.paste-area::placeholder{color:var(--muted);}
+.note.left{text-align:left;margin:0 0 10px;}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cat-chip{
+  display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:14px;background:var(--soft);
+  font-size:14px;font-weight:600;text-align:left;transition:transform .06s;
+}
+.cat-chip:active{transform:scale(.96);}
+.cat-chip.on{background:var(--accent);color:#fff;}
+.btn-soft{background:var(--soft);color:var(--accent);}
+.btn-danger{background:transparent;color:var(--bad-ink);padding:10px 16px;margin-top:4px;}
+
+/* ===== Bildschirmtastatur (iPhone) ===== */
+/* Mit Tastatur: keine Tab-Leiste, Inhalt oben anfangen und nur die sichtbare Höhe (--vvh) nutzen. */
+body.kb-open{--tabbar-h:0px;justify-content:flex-start;}
+body.kb-open .tabbar{display:none;}
+body.kb-open .app.shop{height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 8px);}
+body.kb-open .sheet-overlay{bottom:auto;height:var(--vvh,100%);}
+body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18px;}
+
+/* Löschen-Kreuz nur für Maus/Trackpad; auf dem Touchscreen wird gewischt (oder im Bearbeiten-Dialog gelöscht). */
+@media (hover:none) and (pointer:coarse){
+  .row-front .del{display:none;}
+  .item-main{padding-right:14px;}
+}
+
+/* Abhaken: Kreis füllt sich, Haken wird gezeichnet, Text wird durchgestrichen – danach wandert die Zeile */
+.shop-item.settling .box{animation:check-pop .36s ease-out;}
+.shop-item.settling .box svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw-check .26s .06s ease-out forwards;}
+.shop-item.settling .item-name{
+  text-decoration:none;color:var(--muted);
+  background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 2px;animation:strike .3s .04s ease-out forwards;
+  transition:color .3s;
+}
+@keyframes check-pop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes draw-check{to{stroke-dashoffset:0}}
+@keyframes strike{to{background-size:100% 2px}}
+.empty.celebrate{position:relative;}
+.empty.celebrate .empty-emoji{animation:wiggle 1.2s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){
+  .shop-item.settling .box,.shop-item.settling .box svg path,.shop-item.settling .item-name{animation:none;}
+  .shop-item.settling .box svg path{stroke-dashoffset:0;}
+  .shop-item.settling .item-name{background-size:100% 2px;}
+}
+
+/* Menge mit −/+ im Bearbeiten-Dialog */
+.stepper{display:flex;gap:8px;align-items:stretch;}
+.stepper input{flex:1;min-width:0;text-align:center;}
+.step-btn{
+  flex:none;width:48px;border-radius:14px;background:var(--soft);color:var(--accent);
+  font-size:26px;font-weight:700;line-height:1;transition:transform .06s,opacity .15s;
+}
+.step-btn:active{transform:scale(.92);background:var(--soft-press);}
+.step-btn:disabled{opacity:.35;pointer-events:none;}
