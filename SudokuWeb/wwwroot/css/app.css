@@ -573,3 +573,13 @@ body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18p
   .shop-item.settling .box svg path{stroke-dashoffset:0;}
   .shop-item.settling .item-name{background-size:100% 2px;}
 }
+
+/* Menge mit −/+ im Bearbeiten-Dialog */
+.stepper{display:flex;gap:8px;align-items:stretch;}
+.stepper input{flex:1;min-width:0;text-align:center;}
+.step-btn{
+  flex:none;width:48px;border-radius:14px;background:var(--soft);color:var(--accent);
+  font-size:26px;font-weight:700;line-height:1;transition:transform .06s,opacity .15s;
+}
+.step-btn:active{transform:scale(.92);background:var(--soft-press);}
+.step-btn:disabled{opacity:.35;pointer-events:none;}
