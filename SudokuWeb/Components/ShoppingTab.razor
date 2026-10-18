@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject ShoppingStore Store
 @inject BrowserInterop Browser
 
@@ -118,6 +119,7 @@
     private bool showDone;
     private Sheets sheet = Sheets.None;
     private ShoppingItem? editing;
+    private DotNetObjectReference<ShoppingTab>? self;
 
     /// <summary>Ist dieser Tab gerade sichtbar?</summary>
     [Parameter] public bool Active { get; set; }
@@ -129,6 +131,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            await Browser.InitSwipeAsync(self);
+        }
         if (!scrollToFresh) return;
         scrollToFresh = false;
         await Browser.ScrollIntoViewAsync(".shop-item.fresh");
@@ -198,6 +205,15 @@
         return item is null ? Task.CompletedTask : Delete(item);
     }
 
+    /// <summary>Vom Browser aufgerufen, wenn eine Zeile ganz nach links gewischt wurde.</summary>
+    [JSInvokable]
+    public async Task OnSwipeDelete(string id)
+    {
+        if (List.Find(id) is not { } item) return;
+        await Delete(item);
+        StateHasChanged();      // kam nicht aus einem Blazor-Ereignis, also selbst neu zeichnen
+    }
+
     private async Task Delete(ShoppingItem item)
     {
         if (List.Remove(item.Id) is not { } removed) return;
@@ -260,4 +276,6 @@
         await Store.SaveAsync();
         await OnChanged.InvokeAsync();
     }
+
+    public void Dispose() => self?.Dispose();
 }

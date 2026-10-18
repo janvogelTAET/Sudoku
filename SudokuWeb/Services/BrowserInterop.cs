@@ -100,6 +100,13 @@ public class BrowserInterop(IJSRuntime js)
         catch (Exception) { }
     }
 
+    /// <summary>Schaltet das Wischen auf den Listenzeilen ein; das Löschen meldet <c>OnSwipeDelete(string id)</c>.</summary>
+    public async Task InitSwipeAsync<T>(DotNetObjectReference<T> target) where T : class
+    {
+        try { await js.InvokeVoidAsync("sudokuInterop.initSwipe", target); }
+        catch (Exception) { }
+    }
+
     public async Task ScrollIntoViewAsync(string selector)
     {
         try { await js.InvokeVoidAsync("sudokuInterop.scrollIntoView", selector); }

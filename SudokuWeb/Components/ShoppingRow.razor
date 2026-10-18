@@ -1,31 +1,35 @@
-@* Eine Zeile der Einkaufsliste: großes Abhak-Feld, Text (antippen = bearbeiten), Menge, Löschen. *@
-<li class="shop-item @(Item.Done ? "done" : "") @(Fresh ? "fresh" : "")">
-    <button class="check" aria-pressed="@Item.Done"
-            aria-label="@(Item.Done ? $"{Item.Name} wieder auf die Liste" : $"{Item.Name} abhaken")"
-            @onclick="() => OnToggle.InvokeAsync(Item)">
-        <span class="box">
-            @if (Item.Done)
+@* Eine Zeile der Einkaufsliste: großes Abhak-Feld, Text (antippen = bearbeiten), Menge, Löschen.
+   Nach links wischen zeigt "Löschen", ganz durchwischen löscht (das Wischen selbst macht interop.js). *@
+<li class="shop-item @(Item.Done ? "done" : "") @(Fresh ? "fresh" : "")" data-id="@Item.Id">
+    <button class="swipe-action" tabindex="-1" aria-hidden="true" @onclick="() => OnDelete.InvokeAsync(Item)">Löschen</button>
+    <div class="row-front">
+        <button class="check" aria-pressed="@Item.Done"
+                aria-label="@(Item.Done ? $"{Item.Name} wieder auf die Liste" : $"{Item.Name} abhaken")"
+                @onclick="() => OnToggle.InvokeAsync(Item)">
+            <span class="box">
+                @if (Item.Done)
+                {
+                    <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                }
+            </span>
+        </button>
+        <button class="item-main" aria-label="@Item.Name bearbeiten" @onclick="() => OnEdit.InvokeAsync(Item)">
+            <span class="item-body">
+                <span class="item-name">@Item.Name</span>
+                @if (Item.Note.Length > 0)
+                {
+                    <small class="item-note">@Item.Note</small>
+                }
+            </span>
+            @if (Item.Quantity.Length > 0)
             {
-                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span class="qty">@QuantityText</span>
             }
-        </span>
-    </button>
-    <button class="item-main" aria-label="@Item.Name bearbeiten" @onclick="() => OnEdit.InvokeAsync(Item)">
-        <span class="item-body">
-            <span class="item-name">@Item.Name</span>
-            @if (Item.Note.Length > 0)
-            {
-                <small class="item-note">@Item.Note</small>
-            }
-        </span>
-        @if (Item.Quantity.Length > 0)
-        {
-            <span class="qty">@QuantityText</span>
-        }
-    </button>
-    <button class="del" aria-label="@Item.Name löschen" @onclick="() => OnDelete.InvokeAsync(Item)">
-        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
+        </button>
+        <button class="del" aria-label="@Item.Name löschen" @onclick="() => OnDelete.InvokeAsync(Item)">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
 </li>
 
 @code {

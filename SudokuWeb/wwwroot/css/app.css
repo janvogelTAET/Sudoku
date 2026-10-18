@@ -8,7 +8,7 @@
   --fixed:#2b2d42; --user:#3b6df2; --hint:#16a37a;
   --sel:#dfe6ff; --peer:#eef1ff; --same:#cdd9ff;
   --wrong:#ffd7d7; --wrongink:#e63950;
-  --accent:#6d83f2; --accent2:#8b5cf6;
+  --accent:#6d83f2; --accent2:#8b5cf6; --danger:#e5384f;
   --ok-bg:#dff7ee; --ok-ink:#157a55; --bad-bg:#ffe2e2; --bad-ink:#c0334a;
   --fire1:#ff9a3d; --fire2:#ff5a5f;
   --shadow:0 18px 50px rgba(60,40,120,.28);
@@ -25,7 +25,7 @@
   --fixed:#eceefb; --user:#8fa8ff; --hint:#4fd1a5;
   --sel:#3d4784; --peer:#2d3052; --same:#3e4883;
   --wrong:#58222f; --wrongink:#ff8496;
-  --accent:#8195ff; --accent2:#a07cff;
+  --accent:#8195ff; --accent2:#a07cff; --danger:#d6364c;
   --ok-bg:#16382f; --ok-ink:#6ee0b4; --bad-bg:#4a2030; --bad-ink:#ff9aa9;
   --shadow:0 18px 50px rgba(0,0,0,.5);
   --overlay:rgba(8,8,24,.65);
@@ -453,10 +453,18 @@ input,textarea{-webkit-user-select:text;user-select:text;font-family:inherit;col
 .shop-group .section-label{margin:14px 2px 6px;}
 .cat-emoji{font-size:15px;letter-spacing:0;margin-right:2px;}
 .shop-items{list-style:none;margin:0;padding:0;background:var(--soft);border-radius:18px;overflow:hidden;}
-.shop-item{display:flex;align-items:center;min-height:56px;padding-left:2px;}
+.shop-item{position:relative;overflow:hidden;}
+.row-front{
+  position:relative;display:flex;align-items:center;min-height:56px;padding-left:2px;
+  background:var(--soft);touch-action:pan-y;
+}
+.swipe-action{
+  position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger);color:#fff;
+  font-size:15px;font-weight:800;
+}
 .shop-item+.shop-item{border-top:1px solid var(--line);}
-.shop-item.fresh{animation:fresh 1.4s ease-out;}
-@keyframes fresh{from{background:var(--sel);}to{background:transparent;}}
+.shop-item.fresh .row-front{animation:fresh 1.4s ease-out;}
+@keyframes fresh{from{background:var(--sel);}to{background:var(--soft);}}
 
 .check{flex:none;width:52px;height:56px;background:transparent;display:flex;align-items:center;justify-content:center;}
 .box{
@@ -540,3 +548,9 @@ body.kb-open .tabbar{display:none;}
 body.kb-open .app.shop{height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 8px);}
 body.kb-open .sheet-overlay{bottom:auto;height:var(--vvh,100%);}
 body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18px;}
+
+/* Löschen-Kreuz nur für Maus/Trackpad; auf dem Touchscreen wird gewischt (oder im Bearbeiten-Dialog gelöscht). */
+@media (hover:none) and (pointer:coarse){
+  .row-front .del{display:none;}
+  .item-main{padding-right:14px;}
+}
