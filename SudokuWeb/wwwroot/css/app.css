@@ -532,3 +532,11 @@ input,textarea{-webkit-user-select:text;user-select:text;font-family:inherit;col
 .cat-chip.on{background:var(--accent);color:#fff;}
 .btn-soft{background:var(--soft);color:var(--accent);}
 .btn-danger{background:transparent;color:var(--bad-ink);padding:10px 16px;margin-top:4px;}
+
+/* ===== Bildschirmtastatur (iPhone) ===== */
+/* Mit Tastatur: keine Tab-Leiste, Inhalt oben anfangen und nur die sichtbare Höhe (--vvh) nutzen. */
+body.kb-open{--tabbar-h:0px;justify-content:flex-start;}
+body.kb-open .tabbar{display:none;}
+body.kb-open .app.shop{height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 8px);}
+body.kb-open .sheet-overlay{bottom:auto;height:var(--vvh,100%);}
+body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18px;}

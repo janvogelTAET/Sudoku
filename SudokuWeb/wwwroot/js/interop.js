@@ -57,6 +57,33 @@ window.sudokuInterop = {
         try { return await navigator.clipboard.readText(); } catch (e) { return null; }
     },
 
+    // iPhone: Die Bildschirmtastatur schiebt feste Leisten nicht mit nach oben, sondern liegt darüber.
+    // Solange ein Textfeld Fokus hat, bekommt <body> die Klasse "kb-open" (Tab-Leiste weg), und
+    // --vvh hält die sichtbare Höhe, damit Liste und Dialoge nicht unter der Tastatur verschwinden.
+    watchKeyboard: function () {
+        var body = document.body, root = document.documentElement, vv = window.visualViewport;
+        var isField = function (el) {
+            return !!el && (el.tagName === 'TEXTAREA' ||
+                (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color)$/.test(el.type)));
+        };
+        var measure = function () {
+            root.style.setProperty('--vvh', (vv ? vv.height : window.innerHeight) + 'px');
+        };
+
+        document.addEventListener('focusin', function (e) {
+            if (!isField(e.target)) return;
+            measure();
+            body.classList.add('kb-open');
+        });
+        document.addEventListener('focusout', function () {
+            // Wechselt der Fokus von einem Feld zum nächsten, soll die Leiste nicht aufblitzen.
+            setTimeout(function () {
+                if (!isField(document.activeElement)) body.classList.remove('kb-open');
+            }, 60);
+        });
+        if (vv) vv.addEventListener('resize', measure);
+    },
+
     // Setzt den Text eines Eingabefelds und behält den Fokus (die Tastatur bleibt offen).
     setValue: function (el, value) {
         if (!el) return;
@@ -141,3 +168,5 @@ window.sudokuInterop = {
         document.body.appendChild(banner);
     }
 };
+
+sudokuInterop.watchKeyboard();
