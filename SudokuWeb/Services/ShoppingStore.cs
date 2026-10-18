@@ -14,6 +14,9 @@ public class ShoppingStore(BrowserInterop browser)
 
     public ShoppingList List { get; private set; } = new();
 
+    /// <summary>Die Liste wurde geändert und gespeichert (z. B. für die Zahl an der Tab-Leiste).</summary>
+    public event Action? Changed;
+
     public async Task LoadAsync()
     {
         if (loaded) return;
@@ -30,5 +33,8 @@ public class ShoppingStore(BrowserInterop browser)
     }
 
     public Task SaveAsync()
-        => browser.SetItemAsync(Key, JsonSerializer.Serialize(List.State, AppJsonContext.Default.ShoppingState));
+    {
+        Changed?.Invoke();
+        return browser.SetItemAsync(Key, JsonSerializer.Serialize(List.State, AppJsonContext.Default.ShoppingState));
+    }
 }

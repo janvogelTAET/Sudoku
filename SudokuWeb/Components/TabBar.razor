@@ -1,3 +1,6 @@
+@implements IDisposable
+@inject ShoppingStore Store
+
 @* Untere Tab-Leiste (wie in iOS-Apps): Sudoku oder Einkaufsliste. Berücksichtigt den Home-Indikator. *@
 <nav class="tabbar" aria-label="Bereiche">
     <button class="tab @(Active == AppTab.Sudoku ? "on" : "")" aria-current="@(Active == AppTab.Sudoku ? "page" : null)"
@@ -9,9 +12,9 @@
             @onclick="() => OnSelect.InvokeAsync(AppTab.Shopping)">
         <span class="tab-icon">
             <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.6a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.5L21.5 8H6.2"/></svg>
-            @if (ShoppingOpen > 0)
+            @if (open > 0)
             {
-                <i class="tab-badge" aria-label="@ShoppingOpen offen">@(ShoppingOpen > 99 ? "99+" : ShoppingOpen.ToString())</i>
+                <i class="tab-badge" aria-label="@open offen">@(open > 99 ? "99+" : open.ToString())</i>
             }
         </span>
         <span>Einkaufsliste</span>
@@ -21,8 +24,26 @@
 @code {
     [Parameter, EditorRequired] public AppTab Active { get; set; }
 
-    /// <summary>Anzahl offener Artikel – erscheint als kleine Zahl am Einkaufswagen.</summary>
-    [Parameter] public int ShoppingOpen { get; set; }
+    private int open;
 
     [Parameter] public EventCallback<AppTab> OnSelect { get; set; }
+
+    // Die Zahl am Einkaufswagen aktualisiert sich selbst, wenn die Liste sich ändert – so muss dafür
+    // weder die Startseite noch das Sudoku neu gezeichnet werden.
+    protected override void OnInitialized()
+    {
+        open = Store.List.OpenCount;
+        Store.Changed += OnListChanged;
+    }
+
+    private void OnListChanged()
+    {
+        int now = Store.List.OpenCount;
+        if (now == open) return;
+
+        open = now;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Store.Changed -= OnListChanged;
 }

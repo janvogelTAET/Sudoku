@@ -115,12 +115,6 @@
     private IReadOnlyList<ShoppingItem> DoneShown => List.DoneItems.Where(i => !settling.ContainsKey(i.Id)).ToList();
     private DotNetObjectReference<ShoppingTab>? self;
 
-    /// <summary>Ist dieser Tab gerade sichtbar?</summary>
-    [Parameter] public bool Active { get; set; }
-
-    /// <summary>Die Liste hat sich geändert (z. B. für die Zahl an der Tab-Leiste).</summary>
-    [Parameter] public EventCallback OnChanged { get; set; }
-
     protected override void OnInitialized() => RefreshChips();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -290,7 +284,6 @@
     private async Task Changed()
     {
         await Store.SaveAsync();
-        await OnChanged.InvokeAsync();
     }
 
     public void Dispose() => self?.Dispose();

@@ -10,9 +10,9 @@
         <SudokuTab Active="tab == AppTab.Sudoku" />
     </div>
     <div class="tab-panel @(tab == AppTab.Shopping ? "" : "tab-hidden")">
-        <ShoppingTab Active="tab == AppTab.Shopping" OnChanged="StateHasChanged" />
+        <ShoppingTab />
     </div>
-    <TabBar Active="tab" ShoppingOpen="Store.List.OpenCount" OnSelect="SelectTab" />
+    <TabBar Active="tab" OnSelect="SelectTab" />
 }
 
 @code {
