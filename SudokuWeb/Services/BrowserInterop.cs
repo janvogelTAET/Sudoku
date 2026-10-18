@@ -3,6 +3,9 @@ using Microsoft.JSInterop;
 
 namespace SudokuWeb.Services;
 
+/// <summary>Was beim Teilen passiert ist.</summary>
+public enum ShareResult { Shared, Copied, Cancelled, Failed }
+
 /// <summary>
 /// Dünne Hülle um die Browser-Funktionen (localStorage, lokales Datum, Theme).
 /// Alle Aufrufe sind fehlertolerant: In manchen Browsern (z. B. privater Modus)
@@ -64,6 +67,42 @@ public class BrowserInterop(IJSRuntime js)
     public async Task ListenForVisibilityAsync<T>(DotNetObjectReference<T> target) where T : class
     {
         try { await js.InvokeVoidAsync("sudokuInterop.onVisibilityChange", target); }
+        catch (Exception) { }
+    }
+
+    /// <summary>Öffnet den Teilen-Dialog des Systems; ohne den wird in die Zwischenablage kopiert.</summary>
+    public async Task<ShareResult> ShareTextAsync(string title, string text)
+    {
+        try
+        {
+            return await js.InvokeAsync<string>("sudokuInterop.shareText", title, text) switch
+            {
+                "shared" => ShareResult.Shared,
+                "copied" => ShareResult.Copied,
+                "cancelled" => ShareResult.Cancelled,
+                _ => ShareResult.Failed
+            };
+        }
+        catch (Exception) { return ShareResult.Failed; }
+    }
+
+    /// <summary>Text aus der Zwischenablage; null, wenn der Browser das nicht erlaubt.</summary>
+    public async Task<string?> ReadClipboardAsync()
+    {
+        try { return await js.InvokeAsync<string?>("sudokuInterop.readClipboard"); }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>Leert/setzt ein Eingabefeld und lässt den Fokus (und damit die Tastatur) drin.</summary>
+    public async Task SetInputValueAsync(Microsoft.AspNetCore.Components.ElementReference element, string value)
+    {
+        try { await js.InvokeVoidAsync("sudokuInterop.setValue", element, value); }
+        catch (Exception) { }
+    }
+
+    public async Task ScrollIntoViewAsync(string selector)
+    {
+        try { await js.InvokeVoidAsync("sudokuInterop.scrollIntoView", selector); }
         catch (Exception) { }
     }
 

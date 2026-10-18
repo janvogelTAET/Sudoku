@@ -1,6 +1,263 @@
-<div class="app"><h1>🛒 Einkaufsliste</h1></div>
+@inject ShoppingStore Store
+@inject BrowserInterop Browser
+
+<div class="app shop">
+    <header>
+        <h1><span class="heart">🛒</span> Einkaufsliste</h1>
+        <div class="head-actions">
+            <button class="icon-btn" aria-label="Liste einfügen" @onclick="() => sheet = Sheets.Paste">
+                <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 13h6M9 17h4"/></svg>
+            </button>
+            <button class="icon-btn" aria-label="Liste teilen" disabled="@(List.Items.Count == 0)" @onclick="Share">
+                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <form class="add-form" @onsubmit="AddTyped" @onsubmit:preventDefault="true">
+        <input @ref="input" class="add-input" type="text" @oninput="OnInput"
+               placeholder="Was brauchst du? z. B. 2 Milch" aria-label="Neuer Artikel"
+               enterkeyhint="done" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="80" />
+        <button type="submit" class="add-btn" aria-label="Hinzufügen" @onmousedown:preventDefault="true">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+    </form>
+
+    @if (chips.Count > 0)
+    {
+        <div class="chips" role="list" aria-label="@(text.Length == 0 ? "Oft gekauft" : "Vorschläge")">
+            @foreach (string chip in chips)
+            {
+                string name = chip;
+                <button class="chip @(text.Length == 0 ? "" : "suggest")" role="listitem"
+                        @onmousedown:preventDefault="true" @onclick="() => AddChip(name)">+ @name</button>
+            }
+        </div>
+    }
+
+    <div class="shop-scroll">
+        @if (List.Items.Count == 0)
+        {
+            <div class="empty">
+                <div class="empty-emoji">🛒</div>
+                <b>Hier ist noch alles leer</b>
+                <p>Schreib oben, was du brauchst – zum Beispiel „2 Milch“ oder „Eier x6“. Oder wie wär's mit Schokolade? 🍫</p>
+                <button class="btn btn-soft" @onclick="() => sheet = Sheets.Paste">Liste einfügen</button>
+            </div>
+        }
+        else if (List.OpenCount == 0)
+        {
+            <div class="empty slim">
+                <div class="empty-emoji">🎉</div>
+                <b>Alles im Wagen!</b>
+                <p>Es ist nichts mehr offen. Gut gemacht!</p>
+            </div>
+        }
+
+        @foreach (var group in List.OpenGroups())
+        {
+            <section class="shop-group">
+                <div class="section-label"><span class="cat-emoji">@group.Category.Emoji()</span> @group.Category.Label()</div>
+                <ul class="shop-items">
+                    @foreach (var item in group.Items)
+                    {
+                        <ShoppingRow @key="item.Id" Item="item" Fresh="item.Id == freshId"
+                                     OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" />
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (List.DoneCount > 0)
+        {
+            <section class="shop-group shop-done">
+                <div class="done-head">
+                    <button class="done-toggle" aria-expanded="@showDone" @onclick="() => showDone = !showDone">
+                        <span class="chev @(showDone ? "open" : "")">›</span> Erledigt (@List.DoneCount)
+                    </button>
+                    <button class="link-btn" @onclick="ClearDone">Erledigte löschen</button>
+                </div>
+                @if (showDone)
+                {
+                    <ul class="shop-items">
+                        @foreach (var item in List.DoneItems)
+                        {
+                            <ShoppingRow @key="item.Id" Item="item" OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" />
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+<Snackbar @ref="snack" />
+
+@switch (sheet)
+{
+    case Sheets.Edit when editing is not null:
+        <ItemEditSheet @key="editing.Id" Item="editing" List="List"
+                       OnSaved="SavedEdit" OnDelete="() => DeleteEditing()" OnClose="CloseSheet" />
+        break;
+    case Sheets.Paste:
+        <PasteSheet OnAdd="AddPasted" OnClose="CloseSheet" />
+        break;
+}
 
 @code {
+    private enum Sheets { None, Edit, Paste }
+
+    private ShoppingList List => Store.List;
+
+    private ElementReference input;
+    private Snackbar? snack;
+    private string text = "";
+    private IReadOnlyList<string> chips = [];
+    private string? freshId;
+    private bool scrollToFresh;
+    private bool showDone;
+    private Sheets sheet = Sheets.None;
+    private ShoppingItem? editing;
+
+    /// <summary>Ist dieser Tab gerade sichtbar?</summary>
     [Parameter] public bool Active { get; set; }
+
+    /// <summary>Die Liste hat sich geändert (z. B. für die Zahl an der Tab-Leiste).</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override void OnInitialized() => RefreshChips();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!scrollToFresh) return;
+        scrollToFresh = false;
+        await Browser.ScrollIntoViewAsync(".shop-item.fresh");
+    }
+
+    // ---- Eingabe -----------------------------------------------------------
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        text = e.Value?.ToString() ?? "";
+        RefreshChips();
+    }
+
+    // Beim Tippen: passende frühere Artikel; im leeren Feld: die am häufigsten gekauften.
+    private void RefreshChips()
+        => chips = string.IsNullOrWhiteSpace(text) ? List.Frequent() : List.Suggest(text);
+
+    private Task AddTyped() => AfterAdd(List.Add(text));
+
+    // Ein Vorschlag übernimmt eine schon getippte Menge ("2 mi" + Milch -> 2 Milch).
+    private Task AddChip(string name) => AfterAdd(List.Add(name, QuantityParser.Parse(text).Quantity));
+
+    private async Task AfterAdd(AddResult? result)
+    {
+        if (result is null) return;
+
+        text = "";
+        freshId = result.Item.Id;
+        scrollToFresh = true;
+        RefreshChips();
+        if (result.AlreadyThere)
+            snack?.Show($"„{result.Item.Name}“ steht schon auf der Liste");
+
+        await Changed();
+        // Das Feld wird bewusst nicht per value="@text" gebunden (Blazor könnte beim schnellen Tippen
+        // Buchstaben zurücksetzen); stattdessen leert JavaScript es und lässt die Tastatur offen.
+        await Browser.SetInputValueAsync(input, "");
+    }
+
+    // ---- Abhaken, Bearbeiten, Löschen -------------------------------------
+
+    private async Task Toggle(ShoppingItem item)
+    {
+        List.Toggle(item.Id);
+        freshId = null;
+        RefreshChips();
+        await Changed();
+    }
+
+    private void Edit(ShoppingItem item)
+    {
+        editing = item;
+        sheet = Sheets.Edit;
+    }
+
+    private async Task SavedEdit()
+    {
+        CloseSheet();
+        RefreshChips();
+        await Changed();
+    }
+
+    private Task DeleteEditing()
+    {
+        var item = editing;
+        CloseSheet();
+        return item is null ? Task.CompletedTask : Delete(item);
+    }
+
+    private async Task Delete(ShoppingItem item)
+    {
+        if (List.Remove(item.Id) is not { } removed) return;
+
+        RefreshChips();
+        await Changed();
+        snack?.Show($"„{item.Name}“ gelöscht", "Rückgängig", () => Undo([removed]));
+    }
+
+    private async Task ClearDone()
+    {
+        var removed = List.RemoveDone();
+        if (removed.Count == 0) return;
+
+        showDone = false;
+        RefreshChips();
+        await Changed();
+        snack?.Show(removed.Count == 1 ? "1 erledigter Artikel gelöscht" : $"{removed.Count} erledigte Artikel gelöscht",
+                    "Rückgängig", () => Undo(removed));
+    }
+
+    private async Task Undo(IReadOnlyList<RemovedItem> removed)
+    {
+        List.Restore(removed);
+        RefreshChips();
+        await Changed();
+    }
+
+    // ---- Einfügen und Teilen ----------------------------------------------
+
+    private async Task AddPasted(string pasted)
+    {
+        CloseSheet();
+        int added = List.AddMany(PasteParser.Parse(pasted));
+        RefreshChips();
+        await Changed();
+        snack?.Show(added == 1 ? "1 Artikel hinzugefügt" : $"{added} Artikel hinzugefügt");
+    }
+
+    private async Task Share()
+    {
+        string message = await Browser.ShareTextAsync(ShareFormatter.Title, ShareFormatter.Format(List.Items)) switch
+        {
+            ShareResult.Copied => "Liste in die Zwischenablage kopiert",
+            ShareResult.Failed => "Teilen hat leider nicht geklappt",
+            _ => ""
+        };
+        if (message.Length > 0) snack?.Show(message);
+    }
+
+    private void CloseSheet()
+    {
+        sheet = Sheets.None;
+        editing = null;
+    }
+
+    // Nach jeder Änderung sofort speichern (die App wird auf dem iPhone oft vom System beendet).
+    private async Task Changed()
+    {
+        await Store.SaveAsync();
+        await OnChanged.InvokeAsync();
+    }
 }

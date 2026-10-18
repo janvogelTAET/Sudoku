@@ -1,0 +1,66 @@
+@* Artikel bearbeiten: Text, Menge, Notiz und Abteilung. Eine geänderte Abteilung merkt sich die Liste für den Namen. *@
+<Sheet Title="Artikel bearbeiten" OnClose="OnClose">
+    <form @onsubmit="Save" @onsubmit:preventDefault="true">
+        <label class="field">
+            <span>Artikel</span>
+            <input type="text" @bind="name" @bind:event="oninput" maxlength="80" autocomplete="off" />
+        </label>
+        <div class="field-row">
+            <label class="field">
+                <span>Menge</span>
+                <input type="text" @bind="quantity" @bind:event="oninput" maxlength="20" placeholder="z. B. 2 oder 500 g" autocomplete="off" />
+            </label>
+            <label class="field">
+                <span>Notiz</span>
+                <input type="text" @bind="note" @bind:event="oninput" maxlength="60" placeholder="z. B. laktosefrei" autocomplete="off" />
+            </label>
+        </div>
+
+        <div class="section-label">Abteilung</div>
+        <div class="cat-grid">
+            @foreach (var c in ShopCategoryText.All)
+            {
+                var option = c;
+                <button type="button" class="cat-chip @(category == option ? "on" : "")" aria-pressed="@(category == option)"
+                        @onclick="() => category = option">
+                    <span>@option.Emoji()</span> @option.Label()
+                </button>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary wide">Speichern</button>
+        <button type="button" class="btn btn-danger wide" @onclick="OnDelete">Artikel löschen</button>
+    </form>
+</Sheet>
+
+@code {
+    private string name = "";
+    private string quantity = "";
+    private string note = "";
+    private ShopCategory category;
+
+    [Parameter, EditorRequired] public ShoppingItem Item { get; set; } = default!;
+    [Parameter, EditorRequired] public ShoppingList List { get; set; } = default!;
+
+    /// <summary>Nach dem Speichern (die Liste wurde geändert).</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override void OnInitialized()
+    {
+        name = Item.Name;
+        quantity = Item.Quantity;
+        note = Item.Note;
+        category = Item.Category;
+    }
+
+    private async Task Save()
+    {
+        var before = Item.Category;
+        List.Edit(Item.Id, name, quantity, note);
+        if (category != before)             // nur wenn Leana die Abteilung selbst geändert hat
+            List.SetCategory(Item.Id, category);
+        await OnSaved.InvokeAsync();
+    }
+}

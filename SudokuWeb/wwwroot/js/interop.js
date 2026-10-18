@@ -19,6 +19,57 @@ window.sudokuInterop = {
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#1b1b30' : '#6d83f2');
     },
 
+    // Teilen-Dialog des Systems (iPhone: WhatsApp & Co.). Ohne navigator.share wird in die Zwischenablage kopiert.
+    // Ergebnis: 'shared' | 'copied' | 'cancelled' | 'failed'
+    shareText: async function (title, text) {
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: title, text: text });
+                return 'shared';
+            } catch (e) {
+                if (e && e.name === 'AbortError') return 'cancelled';
+                // sonst: Zwischenablage versuchen
+            }
+        }
+        return (await sudokuInterop.copyText(text)) ? 'copied' : 'failed';
+    },
+
+    copyText: async function (text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (e) { }
+        try {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            return ok;
+        } catch (e) { return false; }
+    },
+
+    // Text aus der Zwischenablage (iPhone fragt kurz "Einfügen?"); null, wenn nicht erlaubt.
+    readClipboard: async function () {
+        try { return await navigator.clipboard.readText(); } catch (e) { return null; }
+    },
+
+    // Setzt den Text eines Eingabefelds und behält den Fokus (die Tastatur bleibt offen).
+    setValue: function (el, value) {
+        if (!el) return;
+        el.value = value;
+        el.focus();
+    },
+
+    // Scrollt das erste Element zum Selektor sanft ins Bild (z. B. der gerade hinzugefügte Artikel).
+    scrollIntoView: function (selector) {
+        var el = document.querySelector(selector);
+        if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
+
     // Meldet an C#, wenn die App in den Hintergrund geht bzw. wieder sichtbar wird.
     onVisibilityChange: function (dotNetRef) {
         document.addEventListener('visibilitychange', function () {

@@ -1,0 +1,52 @@
+@inject BrowserInterop Browser
+
+@* Liste einfügen (z. B. aus WhatsApp): jede Zeile wird ein Artikel, Aufzählungszeichen und Kästchen fallen weg. *@
+<Sheet Title="Liste einfügen" OnClose="OnClose">
+    <p class="note left">Text einfügen – jede Zeile wird ein Artikel. Aufzählungszeichen wie „- “ oder „☐ “ werden entfernt.</p>
+    <textarea class="paste-area" rows="7" placeholder="@Placeholder" @bind="text" @bind:event="oninput"></textarea>
+
+    <button class="btn btn-soft wide" @onclick="FromClipboard">📋 Aus der Zwischenablage</button>
+    @if (clipboardFailed)
+    {
+        <p class="note">Das ging nicht – halte das Textfeld gedrückt und wähle „Einfügen“.</p>
+    }
+
+    <button class="btn btn-primary wide" disabled="@(entries.Count == 0)" @onclick="() => OnAdd.InvokeAsync(text)">
+        @(entries.Count == 0 ? "Nichts erkannt" : entries.Count == 1 ? "1 Artikel hinzufügen" : $"{entries.Count} Artikel hinzufügen")
+    </button>
+</Sheet>
+
+@code {
+    private const string Placeholder = "- 2 Milch\n- Eier x6\n- Brot";
+
+    private string text = "";
+    private bool clipboardFailed;
+
+    private string parsedText = "";
+    private IReadOnlyList<PasteEntry> parsed = [];
+
+    // Vorschau: wird nur neu berechnet, wenn sich der Text geändert hat.
+    private IReadOnlyList<PasteEntry> entries
+    {
+        get
+        {
+            if (parsedText != text)
+            {
+                parsedText = text;
+                parsed = PasteParser.Parse(text);
+            }
+            return parsed;
+        }
+    }
+
+    /// <summary>Der eingefügte Text; die Seite zerlegt ihn selbst (gleiche Logik wie die Vorschau hier).</summary>
+    [Parameter] public EventCallback<string> OnAdd { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private async Task FromClipboard()
+    {
+        string? clip = await Browser.ReadClipboardAsync();
+        clipboardFailed = string.IsNullOrWhiteSpace(clip);
+        if (!clipboardFailed) text = clip!;
+    }
+}

@@ -1,0 +1,54 @@
+@implements IDisposable
+
+@* Kleine Meldung über der Tab-Leiste, optional mit Knopf ("Rückgängig"). Verschwindet nach ein paar Sekunden. *@
+@if (message is not null)
+{
+    <div class="snackbar" role="status">
+        <span class="snack-text">@message</span>
+        @if (actionLabel is not null)
+        {
+            <button class="snack-action" @onclick="RunAction">@actionLabel</button>
+        }
+    </div>
+}
+
+@code {
+    private string? message;
+    private string? actionLabel;
+    private Func<Task>? action;
+    private CancellationTokenSource? timer;
+
+    /// <summary>Zeigt die Meldung (eine neue ersetzt die alte).</summary>
+    public void Show(string text, string? label = null, Func<Task>? onAction = null, int seconds = 5)
+    {
+        timer?.Cancel();
+        timer = new CancellationTokenSource();
+
+        message = text;
+        actionLabel = label;
+        action = onAction;
+        StateHasChanged();
+        _ = HideLater(timer.Token, seconds);
+    }
+
+    private async Task HideLater(CancellationToken token, int seconds)
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(seconds), token); }
+        catch (TaskCanceledException) { return; }
+
+        message = null;
+        action = null;
+        StateHasChanged();
+    }
+
+    private async Task RunAction()
+    {
+        var run = action;
+        timer?.Cancel();
+        message = null;
+        action = null;
+        if (run is not null) await run();
+    }
+
+    public void Dispose() => timer?.Cancel();
+}
