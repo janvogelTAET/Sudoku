@@ -1,6 +1,6 @@
 @* Eine Zeile der Einkaufsliste: großes Abhak-Feld, Text (antippen = bearbeiten), Menge, Löschen.
    Nach links wischen zeigt "Löschen", ganz durchwischen löscht (das Wischen selbst macht interop.js). *@
-<li class="shop-item @(Item.Done ? "done" : "") @(Fresh ? "fresh" : "")" data-id="@Item.Id">
+<li class="shop-item @(Item.Done ? "done" : "") @(Settling ? "settling" : "") @(Fresh ? "fresh" : "")" data-id="@Item.Id">
     <button class="swipe-action" tabindex="-1" aria-hidden="true" @onclick="() => OnDelete.InvokeAsync(Item)">Löschen</button>
     <div class="row-front">
         <button class="check" aria-pressed="@Item.Done"
@@ -37,6 +37,9 @@
 
     /// <summary>Gerade hinzugefügt: blendet kurz hervorgehoben ein.</summary>
     [Parameter] public bool Fresh { get; set; }
+
+    /// <summary>Gerade abgehakt: spielt die kurze Abhak-Animation, bevor die Zeile nach "Erledigt" wandert.</summary>
+    [Parameter] public bool Settling { get; set; }
 
     [Parameter] public EventCallback<ShoppingItem> OnToggle { get; set; }
     [Parameter] public EventCallback<ShoppingItem> OnEdit { get; set; }

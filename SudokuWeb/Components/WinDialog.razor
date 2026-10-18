@@ -1,10 +1,5 @@
 <div class="overlay win-overlay">
-    <div class="confetti" aria-hidden="true">
-        @foreach (var piece in pieces)
-        {
-            <span style="left:@(piece.Left)%;animation-delay:@(piece.Delay.ToString(Invariant))s;animation-duration:@(piece.Duration.ToString(Invariant))s;font-size:@(piece.Size)px">@piece.Symbol</span>
-        }
-    </div>
+    <Confetti />
 
     <div class="card" role="dialog" aria-modal="true" aria-label="Geschafft">
         <div class="big">🎉</div>
@@ -26,15 +21,6 @@
 </div>
 
 @code {
-    private record Piece(int Left, double Delay, double Duration, int Size, string Symbol);
-
-    private static readonly string[] Symbols = ["💖", "💜", "✨", "🎉", "💕", "⭐", "🌸"];
-
-    // CSS braucht Dezimalpunkte, egal welche Sprache das Gerät hat.
-    private static readonly System.Globalization.CultureInfo Invariant = System.Globalization.CultureInfo.InvariantCulture;
-
-    private List<Piece> pieces = [];
-
     [Parameter, EditorRequired] public SudokuGame Game { get; set; } = default!;
     [Parameter] public bool NewRecord { get; set; }
 
@@ -43,17 +29,4 @@
 
     [Parameter] public EventCallback OnNewGame { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
-
-    protected override void OnInitialized()
-    {
-        var random = new Random();
-        pieces = Enumerable.Range(0, 36)
-            .Select(_ => new Piece(
-                Left: random.Next(0, 100),
-                Delay: Math.Round(random.NextDouble() * 2.5, 2),
-                Duration: Math.Round(3 + random.NextDouble() * 3, 2),
-                Size: random.Next(16, 32),
-                Symbol: Symbols[random.Next(Symbols.Length)]))
-            .ToList();
-    }
 }

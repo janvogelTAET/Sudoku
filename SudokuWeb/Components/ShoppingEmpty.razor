@@ -1,0 +1,26 @@
+@* Leerer Zustand: noch nichts auf der Liste, oder alles erledigt (dann mit Konfetti). *@
+@if (AllDone)
+{
+    <div class="empty celebrate" role="status">
+        <Confetti Count="22" />
+        <div class="empty-emoji">🎉</div>
+        <b>Alles erledigt!</b>
+        <p>Alles im Wagen – gut gemacht, ab zur Kasse! 💖</p>
+    </div>
+}
+else
+{
+    <div class="empty">
+        <div class="empty-emoji">🛒</div>
+        <b>Hier ist noch alles leer</b>
+        <p>Schreib oben, was du brauchst – zum Beispiel „2 Milch“ oder „Eier x6“. Oder wie wär's mit Schokolade? 🍫</p>
+        <button class="btn btn-soft" @onclick="OnPaste">Liste einfügen</button>
+    </div>
+}
+
+@code {
+    /// <summary>Die Liste hat Einträge, aber alle sind abgehakt.</summary>
+    [Parameter] public bool AllDone { get; set; }
+
+    [Parameter] public EventCallback OnPaste { get; set; }
+}

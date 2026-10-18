@@ -29,10 +29,10 @@ public class ItemStat
     /// <summary>Schreibweise, wie sie zuletzt eingegeben wurde.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Wie oft der Artikel auf die Liste kam.</summary>
+    /// <summary>Wie oft der Artikel gekauft (abgehakt) wurde.</summary>
     public int Count { get; set; }
 
-    /// <summary>Laufende Nummer des letzten Hinzufügens (statt Datum, damit die Logik uhrenfrei bleibt).</summary>
+    /// <summary>Laufende Nummer der letzten Benutzung (Hinzufügen oder Abhaken) (statt Datum, damit die Logik uhrenfrei bleibt).</summary>
     public long LastUsed { get; set; }
 
     /// <summary>Von Leana gewählte Abteilung – hat Vorrang vor der automatischen Zuordnung.</summary>

@@ -37,51 +37,38 @@
     }
 
     <div class="shop-scroll">
-        @if (List.Items.Count == 0)
+        @if (List.Items.Count == 0 || (List.OpenCount == 0 && settling.Count == 0))
         {
-            <div class="empty">
-                <div class="empty-emoji">🛒</div>
-                <b>Hier ist noch alles leer</b>
-                <p>Schreib oben, was du brauchst – zum Beispiel „2 Milch“ oder „Eier x6“. Oder wie wär's mit Schokolade? 🍫</p>
-                <button class="btn btn-soft" @onclick="() => sheet = Sheets.Paste">Liste einfügen</button>
-            </div>
-        }
-        else if (List.OpenCount == 0)
-        {
-            <div class="empty slim">
-                <div class="empty-emoji">🎉</div>
-                <b>Alles im Wagen!</b>
-                <p>Es ist nichts mehr offen. Gut gemacht!</p>
-            </div>
+            <ShoppingEmpty AllDone="List.Items.Count > 0" OnPaste="() => sheet = Sheets.Paste" />
         }
 
-        @foreach (var group in List.OpenGroups())
+        @foreach (var group in List.OpenGroups(settling.Keys))
         {
             <section class="shop-group">
                 <div class="section-label"><span class="cat-emoji">@group.Category.Emoji()</span> @group.Category.Label()</div>
                 <ul class="shop-items">
                     @foreach (var item in group.Items)
                     {
-                        <ShoppingRow @key="item.Id" Item="item" Fresh="item.Id == freshId"
+                        <ShoppingRow @key="item.Id" Item="item" Fresh="item.Id == freshId" Settling="settling.ContainsKey(item.Id)"
                                      OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" />
                     }
                 </ul>
             </section>
         }
 
-        @if (List.DoneCount > 0)
+        @if (DoneShown.Count > 0)
         {
             <section class="shop-group shop-done">
                 <div class="done-head">
                     <button class="done-toggle" aria-expanded="@showDone" @onclick="() => showDone = !showDone">
-                        <span class="chev @(showDone ? "open" : "")">›</span> Erledigt (@List.DoneCount)
+                        <span class="chev @(showDone ? "open" : "")">›</span> Erledigt (@DoneShown.Count)
                     </button>
                     <button class="link-btn" @onclick="ClearDone">Erledigte löschen</button>
                 </div>
                 @if (showDone)
                 {
                     <ul class="shop-items">
-                        @foreach (var item in List.DoneItems)
+                        @foreach (var item in DoneShown)
                         {
                             <ShoppingRow @key="item.Id" Item="item" OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" />
                         }
@@ -119,6 +106,13 @@
     private bool showDone;
     private Sheets sheet = Sheets.None;
     private ShoppingItem? editing;
+
+    private const int SettleMilliseconds = 380;
+    private readonly Dictionary<string, int> settling = new();     // abgehakte Zeilen, die noch animiert werden
+    private int settleTicket;
+
+    // Erledigte Artikel ohne die, die noch ihre Abhak-Animation spielen.
+    private IReadOnlyList<ShoppingItem> DoneShown => List.DoneItems.Where(i => !settling.ContainsKey(i.Id)).ToList();
     private DotNetObjectReference<ShoppingTab>? self;
 
     /// <summary>Ist dieser Tab gerade sichtbar?</summary>
@@ -177,12 +171,34 @@
 
     // ---- Abhaken, Bearbeiten, Löschen -------------------------------------
 
+    // Abgehakt wird sofort (und gespeichert), die Zeile bleibt aber noch kurz an ihrem Platz, damit
+    // Haken und Durchstreichen sichtbar werden, bevor sie nach "Erledigt" wandert.
     private async Task Toggle(ShoppingItem item)
     {
         List.Toggle(item.Id);
         freshId = null;
         RefreshChips();
+
+        if (item.Done)
+        {
+            int ticket = ++settleTicket;
+            settling[item.Id] = ticket;
+            _ = SettleAsync(item.Id, ticket);
+        }
+        else
+        {
+            settling.Remove(item.Id);       // Haken wieder weggenommen
+        }
         await Changed();
+    }
+
+    private async Task SettleAsync(string id, int ticket)
+    {
+        await Task.Delay(SettleMilliseconds);
+        if (!settling.TryGetValue(id, out int current) || current != ticket) return;     // inzwischen wieder angefasst
+
+        settling.Remove(id);
+        StateHasChanged();
     }
 
     private void Edit(ShoppingItem item)

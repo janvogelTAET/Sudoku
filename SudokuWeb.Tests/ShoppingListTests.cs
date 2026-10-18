@@ -36,7 +36,7 @@ public class ShoppingListTests
 
         Assert.True(again!.AlreadyThere);
         Assert.Single(list.Items);
-        Assert.Equal(1, list.State.History["milch"].Count);     // doppeltes Antippen zählt nicht doppelt
+        Assert.Equal(0, list.State.History["milch"].Count);     // gezählt wird erst beim Abhaken
     }
 
     [Fact]
@@ -61,7 +61,51 @@ public class ShoppingListTests
         Assert.Same(item, again.Item);
         Assert.False(item.Done);
         Assert.Single(list.Items);
-        Assert.Equal(2, list.State.History["brot"].Count);
+        Assert.Equal(1, list.State.History["brot"].Count);      // Wieder-Hinzufügen zählt nicht als Einkauf
+    }
+
+    [Fact]
+    public void CheckingOff_CountsAsAPurchase_AndUncheckingTakesItBack()
+    {
+        var list = new ShoppingList();
+        var item = list.Add("Brot")!.Item;
+
+        list.Toggle(item.Id);                                   // gekauft
+        Assert.Equal(1, list.State.History["brot"].Count);
+
+        list.Toggle(item.Id);                                   // verklickt, Haken wieder weg
+        Assert.Equal(0, list.State.History["brot"].Count);
+
+        list.Toggle(item.Id);
+        list.Toggle(item.Id);
+        list.Toggle(item.Id);
+        Assert.Equal(1, list.State.History["brot"].Count);
+    }
+
+    [Fact]
+    public void Count_NeverGoesBelowZero()
+    {
+        var list = new ShoppingList();
+        var item = list.Add("Brot")!.Item;
+        list.State.History["brot"].Count = 0;
+        item.Done = true;                                       // Altdaten: abgehakt, aber nie gezählt
+
+        list.Toggle(item.Id);
+        Assert.Equal(0, list.State.History["brot"].Count);
+    }
+
+    [Fact]
+    public void OpenGroups_CanKeepJustCheckedItemsForTheAnimation()
+    {
+        var list = new ShoppingList();
+        var milk = list.Add("Milch")!.Item;
+        var bread = list.Add("Brot")!.Item;
+        list.Toggle(milk.Id);
+        list.Toggle(bread.Id);
+
+        Assert.Empty(list.OpenGroups());
+        var kept = list.OpenGroups(new HashSet<string> { milk.Id });
+        Assert.Equal(["Milch"], kept.SelectMany(g => g.Items).Select(i => i.Name));
     }
 
     [Fact]
@@ -205,6 +249,7 @@ public class ShoppingListTests
         Assert.Equal(2, added);
         Assert.Equal(3, list.Items.Count);
         Assert.True(list.Items.Single(i => i.Name == "Brot").Done);
+        Assert.Equal(1, list.State.History["brot"].Count);        // schon abgehakt eingefügt = gekauft
     }
 
     [Fact]
@@ -252,7 +297,8 @@ public class SuggestionTests
             for (int i = 0; i < times; i++)
             {
                 var item = list.Add(name)!.Item;
-                list.Remove(item.Id);       // "eingekauft": nur der Merkzettel bleibt
+                list.Toggle(item.Id);       // abhaken = eingekauft
+                list.Remove(item.Id);       // danach weg von der Liste: nur der Merkzettel bleibt
             }
         return list;
     }
@@ -322,13 +368,25 @@ public class SuggestionTests
     }
 
     [Fact]
-    public void Frequent_IgnoresEntriesThatOnlyHoldACategoryChoice()
+    public void Frequent_IgnoresEntriesThatWereNeverBought()
     {
         var list = new ShoppingList();
         var item = list.Add("Milch")!.Item;
+        list.Toggle(item.Id);
         list.Edit(item.Id, "Hafermilch", "", "");        // "Hafermilch" bekam nie einen Kauf
         list.Remove(item.Id);
+        list.Add("Nur getippt");
 
         Assert.Equal(["Milch"], list.Frequent());
+        Assert.Empty(list.Suggest("nur"));
+    }
+
+    [Fact]
+    public void BoughtOften_BeatsTypedOften()
+    {
+        var list = Bought(("Mehl", 2));
+        for (int i = 0; i < 5; i++) { list.Add("Mandeln"); list.Remove(list.Items.Last().Id); }
+
+        Assert.Equal(["Mehl"], list.Suggest("m"));
     }
 }

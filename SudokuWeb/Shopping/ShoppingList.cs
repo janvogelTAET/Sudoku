@@ -78,7 +78,7 @@ public class ShoppingList(ShoppingState state)
         {
             if (Add(entry.Text) is not { } result) continue;
             if (!result.AlreadyThere) added++;
-            if (entry.Done) result.Item.Done = true;
+            if (entry.Done) SetDone(result.Item, true);
         }
         return added;
     }
@@ -87,10 +87,30 @@ public class ShoppingList(ShoppingState state)
 
     public ShoppingItem? Find(string id) => state.Items.FirstOrDefault(i => i.Id == id);
 
-    /// <summary>Hakt ab bzw. nimmt den Haken wieder weg.</summary>
+    /// <summary>
+    /// Hakt ab bzw. nimmt den Haken wieder weg. Abhaken gilt als Einkauf und zählt für die Vorschläge;
+    /// wer sich verklickt und den Haken zurücknimmt, bekommt den Punkt wieder abgezogen.
+    /// </summary>
     public void Toggle(string id)
     {
-        if (Find(id) is { } item) item.Done = !item.Done;
+        if (Find(id) is { } item) SetDone(item, !item.Done);
+    }
+
+    private void SetDone(ShoppingItem item, bool done)
+    {
+        if (item.Done == done) return;
+        item.Done = done;
+
+        var stat = StatFor(item.Name);
+        if (done)
+        {
+            stat.Count++;
+            stat.LastUsed = ++state.Counter;
+        }
+        else
+        {
+            stat.Count = Math.Max(0, stat.Count - 1);
+        }
     }
 
     /// <summary>Ändert Text und Menge. Bei neuem Namen wird die Abteilung neu bestimmt (eigene Wahl zuerst).</summary>
@@ -103,7 +123,7 @@ public class ShoppingList(ShoppingState state)
         {
             item.Name = name;
             item.Category = CategoryFor(name);
-            Remember(name, countPurchase: false);
+            Remember(name);
         }
         else if (name.Length > 0)
         {
@@ -162,10 +182,16 @@ public class ShoppingList(ShoppingState state)
 
     // ---- Anzeige -----------------------------------------------------------
 
-    /// <summary>Offene Artikel nach Abteilung, in Supermarkt-Reihenfolge; leere Abteilungen entfallen.</summary>
-    public IReadOnlyList<CategoryGroup> OpenGroups()
+    /// <summary>
+    /// Offene Artikel nach Abteilung, in Supermarkt-Reihenfolge; leere Abteilungen entfallen.
+    /// <paramref name="alsoShow"/>: gerade abgehakte Artikel, die noch kurz an ihrem Platz bleiben
+    /// sollen, bis die Abhak-Animation durch ist.
+    /// </summary>
+    public IReadOnlyList<CategoryGroup> OpenGroups(ICollection<string>? alsoShow = null)
         => ShopCategoryText.All
-            .Select(c => new CategoryGroup(c, state.Items.Where(i => !i.Done && i.Category == c).ToList()))
+            .Select(c => new CategoryGroup(c, state.Items
+                .Where(i => i.Category == c && (!i.Done || alsoShow?.Contains(i.Id) == true))
+                .ToList()))
             .Where(g => g.Items.Count > 0)
             .ToList();
 
@@ -188,11 +214,12 @@ public class ShoppingList(ShoppingState state)
         return stat;
     }
 
-    private void Remember(string name, bool countPurchase = true)
+    // Merkt sich Name und Schreibweise. Gezählt wird erst beim Abhaken (siehe SetDone): ein Artikel,
+    // der nur getippt, aber nie gekauft wurde, soll nicht als "oft gekauft" vorgeschlagen werden.
+    private void Remember(string name)
     {
         var stat = StatFor(name);
         stat.Name = name;
-        if (countPurchase) stat.Count++;
         stat.LastUsed = ++state.Counter;
         Prune();
     }
