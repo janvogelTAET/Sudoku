@@ -1,0 +1,28 @@
+@* Untere Tab-Leiste (wie in iOS-Apps): Sudoku oder Einkaufsliste. Berücksichtigt den Home-Indikator. *@
+<nav class="tabbar" aria-label="Bereiche">
+    <button class="tab @(Active == AppTab.Sudoku ? "on" : "")" aria-current="@(Active == AppTab.Sudoku ? "page" : null)"
+            @onclick="() => OnSelect.InvokeAsync(AppTab.Sudoku)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        <span>Sudoku</span>
+    </button>
+    <button class="tab @(Active == AppTab.Shopping ? "on" : "")" aria-current="@(Active == AppTab.Shopping ? "page" : null)"
+            @onclick="() => OnSelect.InvokeAsync(AppTab.Shopping)">
+        <span class="tab-icon">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.6a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.5L21.5 8H6.2"/></svg>
+            @if (ShoppingOpen > 0)
+            {
+                <i class="tab-badge" aria-label="@ShoppingOpen offen">@(ShoppingOpen > 99 ? "99+" : ShoppingOpen.ToString())</i>
+            }
+        </span>
+        <span>Einkaufsliste</span>
+    </button>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public AppTab Active { get; set; }
+
+    /// <summary>Anzahl offener Artikel – erscheint als kleine Zahl am Einkaufswagen.</summary>
+    [Parameter] public int ShoppingOpen { get; set; }
+
+    [Parameter] public EventCallback<AppTab> OnSelect { get; set; }
+}
