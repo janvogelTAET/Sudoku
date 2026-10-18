@@ -15,26 +15,7 @@
         </div>
     </header>
 
-    <form class="add-form" @onsubmit="AddTyped" @onsubmit:preventDefault="true">
-        <input @ref="input" class="add-input" type="text" @oninput="OnInput"
-               placeholder="Was brauchst du? z. B. 2 Milch" aria-label="Neuer Artikel"
-               enterkeyhint="done" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="80" />
-        <button type="submit" class="add-btn" aria-label="Hinzufügen" @onmousedown:preventDefault="true">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-    </form>
-
-    @if (chips.Count > 0)
-    {
-        <div class="chips" role="list" aria-label="@(text.Length == 0 ? "Oft gekauft" : "Vorschläge")">
-            @foreach (string chip in chips)
-            {
-                string name = chip;
-                <button class="chip @(text.Length == 0 ? "" : "suggest")" role="listitem"
-                        @onmousedown:preventDefault="true" @onclick="() => AddChip(name)">+ @name</button>
-            }
-        </div>
-    }
+    <ShoppingAddBar List="List" OnAdded="Added" />
 
     <div class="shop-scroll">
         @if (List.Items.Count == 0 || (List.OpenCount == 0 && settling.Count == 0))
@@ -56,25 +37,10 @@
             </section>
         }
 
-        @if (DoneShown.Count > 0)
+        @{ var done = DoneShown; }
+        @if (done.Count > 0)
         {
-            <section class="shop-group shop-done">
-                <div class="done-head">
-                    <button class="done-toggle" aria-expanded="@showDone" @onclick="() => showDone = !showDone">
-                        <span class="chev @(showDone ? "open" : "")">›</span> Erledigt (@DoneShown.Count)
-                    </button>
-                    <button class="link-btn" @onclick="ClearDone">Erledigte löschen</button>
-                </div>
-                @if (showDone)
-                {
-                    <ul class="shop-items">
-                        @foreach (var item in DoneShown)
-                        {
-                            <ShoppingRow @key="item.Id" Item="item" OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" />
-                        }
-                    </ul>
-                }
-            </section>
+            <ShoppingDoneSection Items="done" OnToggle="Toggle" OnEdit="Edit" OnDelete="Delete" OnClear="ClearDone" />
         }
     </div>
 </div>
@@ -95,27 +61,21 @@
 @code {
     private enum Sheets { None, Edit, Paste }
 
-    private ShoppingList List => Store.List;
+    private const int SettleMilliseconds = 380;
 
-    private ElementReference input;
     private Snackbar? snack;
-    private string text = "";
-    private IReadOnlyList<string> chips = [];
-    private string? freshId;
-    private bool scrollToFresh;
-    private bool showDone;
+    private DotNetObjectReference<ShoppingTab>? self;
     private Sheets sheet = Sheets.None;
     private ShoppingItem? editing;
-
-    private const int SettleMilliseconds = 380;
-    private readonly Dictionary<string, int> settling = new();     // abgehakte Zeilen, die noch animiert werden
+    private string? freshId;
+    private bool scrollToFresh;
     private int settleTicket;
+    private readonly Dictionary<string, int> settling = new();     // abgehakte Zeilen, die noch ihre Animation spielen
+
+    private ShoppingList List => Store.List;
 
     // Erledigte Artikel ohne die, die noch ihre Abhak-Animation spielen.
     private IReadOnlyList<ShoppingItem> DoneShown => List.DoneItems.Where(i => !settling.ContainsKey(i.Id)).ToList();
-    private DotNetObjectReference<ShoppingTab>? self;
-
-    protected override void OnInitialized() => RefreshChips();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -125,42 +85,28 @@
             await Browser.InitSwipeAsync(self);
         }
         if (!scrollToFresh) return;
+
         scrollToFresh = false;
         await Browser.ScrollIntoViewAsync(".shop-item.fresh");
     }
 
-    // ---- Eingabe -----------------------------------------------------------
+    // ---- Hinzufügen --------------------------------------------------------
 
-    private void OnInput(ChangeEventArgs e)
+    private async Task Added(AddResult result)
     {
-        text = e.Value?.ToString() ?? "";
-        RefreshChips();
-    }
-
-    // Beim Tippen: passende frühere Artikel; im leeren Feld: die am häufigsten gekauften.
-    private void RefreshChips()
-        => chips = string.IsNullOrWhiteSpace(text) ? List.Frequent() : List.Suggest(text);
-
-    private Task AddTyped() => AfterAdd(List.Add(text));
-
-    // Ein Vorschlag übernimmt eine schon getippte Menge ("2 mi" + Milch -> 2 Milch).
-    private Task AddChip(string name) => AfterAdd(List.Add(name, QuantityParser.Parse(text).Quantity));
-
-    private async Task AfterAdd(AddResult? result)
-    {
-        if (result is null) return;
-
-        text = "";
         freshId = result.Item.Id;
         scrollToFresh = true;
-        RefreshChips();
         if (result.AlreadyThere)
             snack?.Show($"„{result.Item.Name}“ steht schon auf der Liste");
+        await Save();
+    }
 
-        await Changed();
-        // Das Feld wird bewusst nicht per value="@text" gebunden (Blazor könnte beim schnellen Tippen
-        // Buchstaben zurücksetzen); stattdessen leert JavaScript es und lässt die Tastatur offen.
-        await Browser.SetInputValueAsync(input, "");
+    private async Task AddPasted(string pasted)
+    {
+        CloseSheet();
+        int added = List.AddMany(PasteParser.Parse(pasted));
+        await Save();
+        snack?.Show(added == 1 ? "1 Artikel hinzugefügt" : $"{added} Artikel hinzugefügt");
     }
 
     // ---- Abhaken, Bearbeiten, Löschen -------------------------------------
@@ -171,7 +117,6 @@
     {
         List.Toggle(item.Id);
         freshId = null;
-        RefreshChips();
 
         if (item.Done)
         {
@@ -183,7 +128,7 @@
         {
             settling.Remove(item.Id);       // Haken wieder weggenommen
         }
-        await Changed();
+        await Save();
     }
 
     private async Task SettleAsync(string id, int ticket)
@@ -204,8 +149,7 @@
     private async Task SavedEdit()
     {
         CloseSheet();
-        RefreshChips();
-        await Changed();
+        await Save();
     }
 
     private Task DeleteEditing()
@@ -220,6 +164,7 @@
     public async Task OnSwipeDelete(string id)
     {
         if (List.Find(id) is not { } item) return;
+
         await Delete(item);
         StateHasChanged();      // kam nicht aus einem Blazor-Ereignis, also selbst neu zeichnen
     }
@@ -228,8 +173,7 @@
     {
         if (List.Remove(item.Id) is not { } removed) return;
 
-        RefreshChips();
-        await Changed();
+        await Save();
         snack?.Show($"„{item.Name}“ gelöscht", "Rückgängig", () => Undo([removed]));
     }
 
@@ -238,9 +182,7 @@
         var removed = List.RemoveDone();
         if (removed.Count == 0) return;
 
-        showDone = false;
-        RefreshChips();
-        await Changed();
+        await Save();
         snack?.Show(removed.Count == 1 ? "1 erledigter Artikel gelöscht" : $"{removed.Count} erledigte Artikel gelöscht",
                     "Rückgängig", () => Undo(removed));
     }
@@ -248,20 +190,11 @@
     private async Task Undo(IReadOnlyList<RemovedItem> removed)
     {
         List.Restore(removed);
-        RefreshChips();
-        await Changed();
+        await Save();
+        StateHasChanged();      // kommt aus der Snackbar, nicht aus einem Ereignis dieser Komponente
     }
 
-    // ---- Einfügen und Teilen ----------------------------------------------
-
-    private async Task AddPasted(string pasted)
-    {
-        CloseSheet();
-        int added = List.AddMany(PasteParser.Parse(pasted));
-        RefreshChips();
-        await Changed();
-        snack?.Show(added == 1 ? "1 Artikel hinzugefügt" : $"{added} Artikel hinzugefügt");
-    }
+    // ---- Teilen und Aufräumen ---------------------------------------------
 
     private async Task Share()
     {
@@ -281,10 +214,7 @@
     }
 
     // Nach jeder Änderung sofort speichern (die App wird auf dem iPhone oft vom System beendet).
-    private async Task Changed()
-    {
-        await Store.SaveAsync();
-    }
+    private Task Save() => Store.SaveAsync();
 
     public void Dispose() => self?.Dispose();
 }

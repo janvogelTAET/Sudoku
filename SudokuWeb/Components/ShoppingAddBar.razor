@@ -1,0 +1,57 @@
+@inject BrowserInterop Browser
+
+@* Eingabefeld oben mit Vorschlägen: beim Tippen passende frühere Artikel, im leeren Feld die am häufigsten gekauften. *@
+<form class="add-form" @onsubmit="AddTyped" @onsubmit:preventDefault="true">
+    <input @ref="input" class="add-input" type="text" @oninput="OnInput"
+           placeholder="Was brauchst du? z. B. 2 Milch" aria-label="Neuer Artikel"
+           enterkeyhint="done" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="80" />
+    <button type="submit" class="add-btn" aria-label="Hinzufügen" @onmousedown:preventDefault="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+</form>
+
+@{ var chips = Chips; }
+@if (chips.Count > 0)
+{
+    <div class="chips" role="list" aria-label="@(typing ? "Vorschläge" : "Oft gekauft")">
+        @foreach (string chip in chips)
+        {
+            string name = chip;
+            <button class="chip @(typing ? "suggest" : "")" role="listitem"
+                    @onmousedown:preventDefault="true" @onclick="() => AddChip(name)">+ @name</button>
+        }
+    </div>
+}
+
+@code {
+    private ElementReference input;
+    private string text = "";
+
+    [Parameter, EditorRequired] public ShoppingList List { get; set; } = default!;
+
+    /// <summary>Ein Artikel wurde (neu oder schon vorhanden) hinzugefügt.</summary>
+    [Parameter] public EventCallback<AddResult> OnAdded { get; set; }
+
+    private bool typing => !string.IsNullOrWhiteSpace(text);
+
+    // Wird bei jedem Zeichnen frisch berechnet, so folgt es von selbst jeder Änderung an der Liste.
+    private IReadOnlyList<string> Chips => typing ? List.Suggest(text) : List.Frequent();
+
+    private void OnInput(ChangeEventArgs e) => text = e.Value?.ToString() ?? "";
+
+    private Task AddTyped() => Submit(List.Add(text));
+
+    // Ein Vorschlag übernimmt eine schon getippte Menge ("2 mi" + Milch -> 2 Milch).
+    private Task AddChip(string name) => Submit(List.Add(name, QuantityParser.Parse(text).Quantity));
+
+    private async Task Submit(AddResult? result)
+    {
+        if (result is null) return;
+
+        text = "";
+        // Das Feld wird bewusst nicht per value="@text" gebunden (Blazor könnte beim schnellen Tippen
+        // Buchstaben zurücksetzen); stattdessen leert JavaScript es und lässt die Tastatur offen.
+        await Browser.SetInputValueAsync(input, "");
+        await OnAdded.InvokeAsync(result);
+    }
+}

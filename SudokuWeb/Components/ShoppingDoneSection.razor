@@ -1,0 +1,29 @@
+@* Eingeklappter "Erledigt"-Bereich mit "Erledigte löschen". *@
+<section class="shop-group shop-done">
+    <div class="done-head">
+        <button class="done-toggle" aria-expanded="@expanded" @onclick="() => expanded = !expanded">
+            <span class="chev @(expanded ? "open" : "")">›</span> Erledigt (@Items.Count)
+        </button>
+        <button class="link-btn" @onclick="OnClear">Erledigte löschen</button>
+    </div>
+    @if (expanded)
+    {
+        <ul class="shop-items">
+            @foreach (var item in Items)
+            {
+                <ShoppingRow @key="item.Id" Item="item" OnToggle="OnToggle" OnEdit="OnEdit" OnDelete="OnDelete" />
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private bool expanded;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ShoppingItem> Items { get; set; } = [];
+
+    [Parameter] public EventCallback<ShoppingItem> OnToggle { get; set; }
+    [Parameter] public EventCallback<ShoppingItem> OnEdit { get; set; }
+    [Parameter] public EventCallback<ShoppingItem> OnDelete { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+}
