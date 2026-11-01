@@ -23,9 +23,10 @@ Copy-Item (Join-Path $publish "*") $docs -Recurse -Force
 
 Write-Host "3/4  base href wird auf $repoPath gesetzt..." -ForegroundColor Cyan
 $indexPath = Join-Path $docs "index.html"
-$html = Get-Content $indexPath -Raw
+# Ausdruecklich UTF-8: PowerShell 5.1 liest Dateien ohne BOM sonst als ANSI und zerstoert Sonderzeichen.
+$html = [IO.File]::ReadAllText($indexPath, [Text.Encoding]::UTF8)
 $html = $html -replace '<base href="/" />', "<base href=`"$repoPath`" />"
-Set-Content $indexPath $html -Encoding utf8 -NoNewline
+[IO.File]::WriteAllText($indexPath, $html, (New-Object Text.UTF8Encoding $false))
 
 Write-Host "4/4  .nojekyll + 404.html werden erstellt..." -ForegroundColor Cyan
 # .nojekyll: falls doch mal GitHub Pages genutzt wird (sonst ignoriert es _framework)
