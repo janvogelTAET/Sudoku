@@ -1,4 +1,4 @@
-# Leanas Sudoku 💜
+# Leana's App 💜
 
 Ein Sudoku zum Spielen im Browser – **auf jedem Gerät, ganz ohne Installation**.
 Funktioniert auf MacBook, iPhone, Android und Windows. Einfach den Link öffnen:

@@ -10,7 +10,7 @@ else
 {
     <div class="app" tabindex="0" @onkeydown="OnKeyDown">
         <header>
-            <h1><span class="heart">💜</span> Leanas Sudoku</h1>
+            <h1><span class="heart">💜</span> Leana's App</h1>
             <button class="streak-chip @(DoneToday ? "done" : "")" aria-label="Tägliches Rätsel und Serie" @onclick="() => sheet = Sheets.Daily">
                 <span class="flame">🔥</span><b>@Streak</b>
                 @if (!DoneToday)
