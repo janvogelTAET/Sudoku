@@ -195,15 +195,6 @@ public class ShoppingList(ShoppingState state)
             .Where(g => g.Items.Count > 0)
             .ToList();
 
-    /// <summary>Schlüssel aller offenen Artikel (die müssen nicht noch einmal vorgeschlagen werden).</summary>
-    public ISet<string> OpenKeys() => state.Items.Where(i => !i.Done).Select(i => KeyOf(i.Name)).ToHashSet();
-
-    public IReadOnlyList<string> Suggest(string? query, int limit = 6)
-        => Suggestions.Rank(state.History.Values, QuantityParser.Parse(query).Name, OpenKeys(), limit);
-
-    public IReadOnlyList<string> Frequent(int limit = 8)
-        => Suggestions.TopFrequent(state.History.Values, OpenKeys(), limit);
-
     // ---- Merkzettel --------------------------------------------------------
 
     private ItemStat StatFor(string name)

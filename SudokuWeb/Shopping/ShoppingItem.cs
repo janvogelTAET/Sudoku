@@ -22,7 +22,7 @@ public class ShoppingItem
 
 /// <summary>
 /// Merkt sich pro Artikelname (kleingeschrieben), wie oft er schon eingekauft wurde und in welche
-/// Abteilung Leana ihn selbst einsortiert hat. Daraus entstehen Vorschläge und Schnell-Chips.
+/// Abteilung Leana ihn selbst einsortiert hat.
 /// </summary>
 public class ItemStat
 {
