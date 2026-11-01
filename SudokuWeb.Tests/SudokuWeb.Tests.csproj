@@ -18,6 +18,7 @@
     <!-- Die reine Spiellogik wird direkt eingebunden (das Blazor-Projekt selbst wird nicht referenziert). -->
     <Compile Include="..\SudokuWeb\Game\*.cs" LinkBase="Game" />
     <Compile Include="..\SudokuWeb\Shopping\*.cs" LinkBase="Shopping" />
+    <Compile Include="..\SudokuWeb\Jokes\*.cs" LinkBase="Jokes" />
     <Compile Include="..\SudokuWeb\Services\AppJsonContext.cs" LinkBase="Services" />
   </ItemGroup>
 

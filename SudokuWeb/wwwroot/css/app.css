@@ -72,7 +72,7 @@ h1{
   -webkit-background-clip:text;background-clip:text;color:transparent;
   display:flex;align-items:center;gap:8px;white-space:nowrap;
 }
-h1 .heart{-webkit-text-fill-color:initial;}
+h1 .heart{-webkit-text-fill-color:#000;}
 
 .streak-chip{
   position:relative;display:flex;align-items:center;gap:5px;height:38px;padding:0 14px;border-radius:19px;
@@ -573,3 +573,10 @@ body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18p
 }
 .step-btn:active{transform:scale(.92);background:var(--soft-press);}
 .step-btn:disabled{opacity:.35;pointer-events:none;}
+
+/* ===== Witz des Tages ===== */
+.joke-body{display:flex;flex-direction:column;gap:14px;padding:10px 4px 16px;}
+.joke-date{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--muted);}
+.joke-text{margin:0;font-size:21px;font-weight:700;line-height:1.35;}
+.joke-punch{margin:0;padding:14px 16px;border-radius:16px;background:var(--soft);color:var(--accent);font-size:20px;font-weight:800;line-height:1.35;}
+.joke-note{margin:0;font-size:13px;line-height:1.4;color:var(--muted);}

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using SudokuWeb.Game;
+using SudokuWeb.Jokes;
 using SudokuWeb.Shopping;
 
 namespace SudokuWeb.Services;
@@ -13,4 +14,5 @@ namespace SudokuWeb.Services;
 [JsonSerializable(typeof(DailyProgress))]
 [JsonSerializable(typeof(AchievementBook))]
 [JsonSerializable(typeof(ShoppingState))]
+[JsonSerializable(typeof(DailyJoke))]
 internal partial class AppJsonContext : JsonSerializerContext;

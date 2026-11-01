@@ -2,7 +2,7 @@
 @inject BrowserInterop Browser
 @inject ShoppingStore Store
 
-@* Beide Bereiche bleiben dauerhaft im Speicher; der gerade nicht gezeigte wird nur ausgeblendet.
+@* Alle Bereiche bleiben dauerhaft im Speicher; der gerade nicht gezeigte wird nur ausgeblendet.
    So geht beim Umschalten nichts verloren (Spielstand, halb getippte Eingaben). *@
 @if (ready)
 {
@@ -11,6 +11,9 @@
     </div>
     <div class="tab-panel @(tab == AppTab.Shopping ? "" : "tab-hidden")">
         <ShoppingTab />
+    </div>
+    <div class="tab-panel @(tab == AppTab.Joke ? "" : "tab-hidden")">
+        <JokeTab Active="tab == AppTab.Joke" />
     </div>
     <TabBar Active="tab" OnSelect="SelectTab" />
 }
@@ -24,8 +27,8 @@
     protected override async Task OnInitializedAsync()
     {
         await Store.LoadAsync();
-        if (await Browser.GetItemAsync(TabKey) == nameof(AppTab.Shopping))
-            tab = AppTab.Shopping;
+        if (Enum.TryParse(await Browser.GetItemAsync(TabKey), out AppTab saved))
+            tab = saved;
         ready = true;
     }
 
