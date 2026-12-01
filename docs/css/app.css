@@ -579,4 +579,3 @@ body.kb-open .sheet{max-height:calc(var(--vvh,100dvh) - 12px);padding-bottom:18p
 .joke-date{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--muted);}
 .joke-text{margin:0;font-size:21px;font-weight:700;line-height:1.35;}
 .joke-punch{margin:0;padding:14px 16px;border-radius:16px;background:var(--soft);color:var(--accent);font-size:20px;font-weight:800;line-height:1.35;}
-.joke-note{margin:0;font-size:13px;line-height:1.4;color:var(--muted);}
