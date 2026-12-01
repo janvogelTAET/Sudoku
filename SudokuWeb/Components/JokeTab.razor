@@ -2,7 +2,6 @@
 @using SudokuWeb.Jokes
 @implements IDisposable
 @inject BrowserInterop Browser
-@inject JokeService Jokes
 
 <div class="app joke">
     <header>
@@ -12,50 +11,28 @@
     @if (joke is { } current)
     {
         <div class="joke-body">
-            <div class="joke-date">@current.Date.ToString("d.M.yyyy", CultureInfo.InvariantCulture)</div>
-            <p class="joke-text">@current.Text</p>
+            <div class="joke-date">@today.ToString("d.M.yyyy", CultureInfo.InvariantCulture)</div>
+            <p class="joke-text">@current.Setup</p>
 
-            @if (current.Punchline is { } punchline)
+            @if (revealed)
             {
-                @if (revealed)
-                {
-                    <p class="joke-punch">@punchline</p>
-                }
-                else
-                {
-                    <button class="btn btn-primary" @onclick="() => revealed = true">Auflösung zeigen</button>
-                }
+                <p class="joke-punch">@current.Punchline</p>
             }
-
-            @if (current.Date != today && !loading)
+            else
             {
-                <p class="joke-note">Kein Internet – das hier ist der letzte Witz. Der neue kommt, sobald du wieder online bist.</p>
+                <button class="btn btn-primary" @onclick="() => revealed = true">Auflösung zeigen</button>
             }
-        </div>
-    }
-    else if (loading)
-    {
-        <div class="empty"><div class="empty-emoji">🥁</div><b>Der Witz kommt gleich…</b></div>
-    }
-    else if (Active)
-    {
-        <div class="empty">
-            <div class="empty-emoji">🙈</div>
-            <b>Gerade kein Witz in Sicht</b>
-            <p>Für den Witz des Tages braucht die App kurz Internet.</p>
-            <button class="btn btn-soft" @onclick="Refresh">Nochmal versuchen</button>
         </div>
     }
 </div>
 
 @code {
     private DotNetObjectReference<JokeTab>? self;
-    private DailyJoke? joke;
+    private Joke? joke;
     private DateOnly today;
-    private bool loading;
     private bool revealed;
 
-    /// <summary>Der Tab ist gerade zu sehen. Erst dann wird der Witz geholt.</summary>
+    /// <summary>Der Tab ist gerade zu sehen.</summary>
     [Parameter] public bool Active { get; set; }
 
     protected override async Task OnParametersSetAsync()
@@ -74,25 +51,21 @@
     [JSInvokable]
     public async Task OnVisibilityChanged(bool hidden)
     {
-        if (!hidden && Active) await Refresh();
+        if (!hidden && Active)
+        {
+            await Refresh();
+            StateHasChanged();
+        }
     }
 
     private async Task Refresh()
     {
-        if (loading) return;
+        var now = await Browser.GetTodayAsync();
+        if (joke is not null && now == today) return;
 
-        today = await Browser.GetTodayAsync();
-        if (joke?.Date == today) return;
-
-        loading = true;
-        StateHasChanged();
-
-        var fresh = await Jokes.GetAsync(today);
-        if (fresh?.Id != joke?.Id) revealed = false;
-        joke = fresh;
-
-        loading = false;
-        StateHasChanged();
+        today = now;
+        joke = JokeBook.For(today);
+        revealed = false;
     }
 
     public void Dispose() => self?.Dispose();

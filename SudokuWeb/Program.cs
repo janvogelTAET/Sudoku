@@ -11,6 +11,5 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddScoped<BrowserInterop>();
 builder.Services.AddScoped<PlayerData>();
 builder.Services.AddScoped<ShoppingStore>();
-builder.Services.AddScoped<JokeService>();
 
 await builder.Build().RunAsync();
