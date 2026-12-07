@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "SudokuWeb",
   "resources": {
-    "hash": "sha256-jriVwVrG4G8TTJhwuv60nC6t5v444+jRgbsap/FYC5A=",
+    "hash": "sha256-syBRezhW/a2zHd/lht6O8FS7Ipn7K+KiGS5CPgGzlGQ=",
     "fingerprinting": {
       "Microsoft.AspNetCore.Components.gvyp2rlec3.wasm": "Microsoft.AspNetCore.Components.wasm",
       "Microsoft.AspNetCore.Components.Web.sksb28mmnn.wasm": "Microsoft.AspNetCore.Components.Web.wasm",
@@ -35,7 +35,7 @@
       "System.Text.RegularExpressions.a3uhuoiso5.wasm": "System.Text.RegularExpressions.wasm",
       "System.Threading.92ez24v1xd.wasm": "System.Threading.wasm",
       "System.Private.CoreLib.en0djwo7p7.wasm": "System.Private.CoreLib.wasm",
-      "SudokuWeb.843r7p8r02.wasm": "SudokuWeb.wasm",
+      "SudokuWeb.yg5up0l7r5.wasm": "SudokuWeb.wasm",
       "dotnet.js": "dotnet.js",
       "dotnet.native.9ih887ebfz.js": "dotnet.native.js",
       "dotnet.native.21mns4qp4i.wasm": "dotnet.native.wasm",
@@ -93,7 +93,7 @@
       "System.Text.Json.omn04oq0a5.wasm": "sha256-YAQE11Gq6fuK4Et0giASKqCp2dihUncY3yRiCumTIks=",
       "System.Text.RegularExpressions.a3uhuoiso5.wasm": "sha256-au+Y1ciSQ4aWgc/S3RKDAYaama1bayl+fAe6cEnoDgo=",
       "System.Threading.92ez24v1xd.wasm": "sha256-8TOdx+WTSrBAkPVcYh/dHgxZeRNAfj3bK1p4ESYA1bo=",
-      "SudokuWeb.843r7p8r02.wasm": "sha256-iPOxZnXBo6sLYd7W1TjQDVPouO96tqVcCgSpeEPnvyI="
+      "SudokuWeb.yg5up0l7r5.wasm": "sha256-zr+ajKbN7n7IPNj5kpV5aOwMn6FWTX2QODUekclIZbQ="
     }
   },
   "cacheBootResources": true,
