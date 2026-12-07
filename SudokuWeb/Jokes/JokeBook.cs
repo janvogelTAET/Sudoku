@@ -4,8 +4,9 @@ namespace SudokuWeb.Jokes;
 public record Joke(string Setup, string Punchline);
 
 /// <summary>
-/// Eingebaute Sammlung harmloser Flachwitze – ohne Internet und ohne Fachwissen verständlich.
-/// Jeden Tag ist der nächste dran; erst wenn alle durch sind, geht es von vorne los.
+/// Eingebaute Witzesammlung – Flachwitze, Beziehungswitze, schwarzer Humor und Anzügliches,
+/// ohne Internet und ohne Fachwissen verständlich. Jeden Tag kommt ein anderer; erst wenn
+/// alle durch sind, geht es von vorne los.
 /// </summary>
 public static class JokeBook
 {
@@ -93,8 +94,108 @@ public static class JokeBook
         new("Was ist schwarz, weiß und rot?", "Ein Zebra mit Sonnenbrand."),
         new("Was ist rund, rot und sitzt in der Ecke?", "Eine Tomate mit Hausarrest."),
         new("Was sagt der Hai, als er den Surfer sieht?", "„Lecker, Frühstück mit Brettchen!“"),
+        new("Zwei Muffins sitzen im Ofen. Sagt der eine: „Ganz schön heiß hier drin.“", "Sagt der andere: „Aaah! Ein sprechender Muffin!“"),
+        new("Zwei Zahnstocher gehen im Wald spazieren. Da kommt ein Igel vorbei. Sagt der eine:", "„Ich wusste gar nicht, dass hier ein Bus fährt.“"),
+        new("Zwei Kühe auf der Weide. Sagt die eine: „Muh.“", "Sagt die andere: „Mensch, das wollte ich gerade sagen!“"),
+        new("Zwei Kühe auf der Weide. Sagt die eine: „Hast du schon von BSE gehört?“", "Sagt die andere: „Ist mir egal, ich bin ein Hubschrauber.“"),
+        new("Treffen sich zwei Rosinen. Fragt die eine: „Warum trägst du denn einen Helm?“", "„Ich muss gleich in den Stollen.“"),
+        new("Was ist eine Fliege ohne Flügel?", "Eine Laufe."),
+        new("Was ist schlimmer als ein Wurm im Apfel?", "Ein halber Wurm."),
+        new("„Ich habe einen Hund ohne Nase.“ – „Und wie riecht er?“", "„Furchtbar.“"),
+        new("Ein Mann geht mit einem Pinguin spazieren. Ein Polizist sagt: „Bringen Sie den sofort in den Zoo!“ Am nächsten Tag ist der Mann wieder mit dem Pinguin unterwegs. – „Ich hab doch gesagt, in den Zoo!“", "„Da waren wir gestern. Heute gehen wir ins Kino.“"),
+        new("Ein Mann kommt mit einem Frosch auf dem Kopf zum Arzt. Der Arzt: „Was kann ich für Sie tun?“", "Der Frosch: „Können Sie mir mal dieses Ding vom Hintern entfernen?“"),
+        new("Was ist der Unterschied zwischen Unwissenheit und Gleichgültigkeit?", "Weiß ich nicht, ist mir auch egal."),
+        new("Wer zuletzt lacht …", "… hat es als Letzter kapiert."),
+        new("Kennst du den Witz mit dem Bett?", "Nein? Der ist auch noch nicht gemacht."),
+        new("Ich kenne einen richtig guten Witz über Arbeitslosigkeit …", "… aber der arbeitet nicht."),
+        new("Ich kenne einen Witz über eine Baustelle …", "… an dem wird aber noch gearbeitet."),
+        new("Ich habe den ganzen Tag ein Buch über Klebstoff gelesen.", "Ich komm einfach nicht davon los."),
+        new("Ich bin nicht faul.", "Ich bin im Energiesparmodus."),
+        new("Ich mache gerade eine Seefood-Diät.", "Ich esse alles, was ich seh."),
+        new("Mein Chef hat gesagt, ich soll mal einen Tag in seinen Schuhen laufen.", "Hab ich gemacht. Seitdem sucht er seine Schuhe."),
+        new("Fritzchen kommt zu spät zur Schule. – „Warum kommst du zu spät?“", "„Da stand ein Schild: Schule – langsam fahren!“"),
+        new("Die Lehrerin: „Wer seine Hausaufgaben nicht gemacht hat, steht auf!“ Fritzchen steht auf. – „Du hast sie also nicht gemacht?“", "„Doch, aber ich wollte nicht, dass Sie so alleine stehen.“"),
+        new("Der Lehrer: „Fritzchen, du hast 5 Euro und bittest deinen Vater um noch mal 5 Euro. Wie viel hast du dann?“ – „5 Euro.“ – „Du kannst ja gar nicht rechnen!“", "„Sie kennen meinen Vater nicht.“"),
+        new("„Herr Doktor, ich sehe überall Punkte!“ – „Waren Sie schon beim Augenarzt?“", "„Nein, ich sehe nur Punkte.“"),
+        new("„Herr Doktor, ich habe Probleme mit meinem Gedächtnis.“ – „Seit wann denn?“", "„Seit wann was?“"),
+        new("„Herr Doktor, mein Bein tut an zwei Stellen weh.“", "„Dann gehen Sie da nicht mehr hin.“"),
+        new("„Herr Doktor, ich glaube, ich bin ein Hund.“ – „Seit wann haben Sie das denn?“", "„Seit ich ein Welpe bin.“"),
+        new("Wie viele Psychiater braucht man, um eine Glühbirne zu wechseln?", "Einen. Aber die Glühbirne muss es wirklich wollen."),
+        new("Mein Psychiater sagt, ich sei verrückt. Ich wollte eine zweite Meinung.", "Er sagt: „Gut, Sie sind außerdem hässlich.“"),
+        new("Was hat 100 Zähne und hält ein Monster gefangen?", "Mein Reißverschluss."),
+
+        // ---- Beziehung ----
+        new("Meine Frau und ich waren 20 Jahre lang glücklich.", "Dann haben wir uns kennengelernt."),
+        new("Meine Frau sagt, ich höre ihr nie zu.", "Zumindest glaube ich, dass sie das gesagt hat."),
+        new("Sie: „Schatz, sag mal was Schmutziges!“", "Er: „Küche.“"),
+        new("„Liebling, lass uns heute Nacht mal was richtig Verruchtes machen!“", "„Okay. Wir lassen das Geschirr bis morgen stehen.“"),
+        new("„Schatz, was hältst du davon, wenn wir heute mal die Stellung wechseln?“", "„Gute Idee! Du bügelst, ich schau Fußball.“"),
+        new("Sie: „Was ist dir lieber – eine hübsche Frau oder eine kluge?“", "Er: „Weder noch, Liebling. Du weißt doch, ich liebe nur dich.“"),
+        new("Er: „Ich könnte ohne dich nicht leben!“", "Sie: „Das sagst du nur, weil du nicht kochen kannst.“"),
+        new("Sie: „Ich glaube, unser Sohn hat dein Gehirn geerbt.“ – „Wieso?“", "„Meins hab ich noch.“"),
+        new("Am Hochzeitstag fragt sie: „Was schenkst du mir?“ – „Siehst du den roten Ferrari da draußen?“ – „Jaaa!“", "„Ich hab dir Hausschuhe in genau der Farbe gekauft.“"),
+        new("Was ist der Unterschied zwischen einem Mann und einem Kind?", "Ein Kind wird irgendwann erwachsen."),
+        new("Wie bringt man einen Mann dazu, Sit-ups zu machen?", "Man legt die Fernbedienung zwischen seine Füße."),
+        new("Wie viele Männer braucht man, um eine Rolle Klopapier zu wechseln?", "Keine Ahnung. Ist noch nie passiert."),
+        new("Was ist der kürzeste Männerwitz?", "„Ich frag mal nach dem Weg.“"),
+        new("Wie nennt man einen Mann, der seine Freundin nie anlügt?", "Single."),
+        new("Was haben Männer und Parkplätze gemeinsam?", "Die guten sind alle vergeben, und der Rest ist zu klein."),
+        new("Was ist der Unterschied zwischen Männern und Schweinen?", "Schweine verwandeln sich nicht in Männer, wenn sie trinken."),
+        new("Was ist der Unterschied zwischen einem Mann und einer Batterie?", "Die Batterie hat auch eine positive Seite."),
+        new("Wie viele Männer braucht man, um eine Glühbirne zu wechseln?", "Einen. Er hält die Birne fest und wartet, bis sich die Welt um ihn dreht."),
+        new("Ein Mann sagt zu seiner Frau: „Wenn ich sterbe, sollst du wieder heiraten.“ – „Warum das denn?“", "„Damit auch mal ein anderer leidet.“"),
+        new("Gestern wollte ich mit meiner Frau mal etwas Neues im Bett ausprobieren.", "Jetzt schlafe ich auf der Couch."),
+        new("Ich bin nicht dick.", "Ich bin nur zu klein für mein Gewicht."),
+
+        // ---- Anzüglich ----
+        new("Was haben Männer und Mikrowellen gemeinsam?", "Zehn Sekunden, und sie sind fertig."),
+        new("Er: „Liebling, bin ich eigentlich dein Erster?“", "Sie: „Ja. Warum fragt ihr Männer das eigentlich alle?“"),
+        new("Er: „Schatz, war ich dein Erster?“", "Sie: „Kann sein, dein Gesicht kommt mir bekannt vor.“"),
+        new("Was sagt eine Frau nach dem Orgasmus?", "Das kann dir egal sein, du warst ja nicht dabei."),
+        new("Was sagt ein Mann nach wirklich gutem Sex?", "Nichts. Er schläft schon."),
+        new("Was haben Frauen und Hurrikans gemeinsam?", "Wenn sie kommen, sind sie wild und feucht – und wenn sie gehen, nehmen sie Haus und Auto mit."),
+        new("„Mama, wo kommen eigentlich die Babys her?“ – „Die bringt der Storch.“", "„Und wer bumst den Storch?“"),
+        new("Treffen sich zwei Spermien. Fragt das eine: „Ist es noch weit bis zur Eizelle?“", "„Ach was, wir sind gerade erst an den Mandeln vorbei.“"),
+        new("Oma beim Arzt: „Herr Doktor, mein Mann schafft es nicht mehr so wie früher.“ – „Wie alt ist er denn?“ – „85.“ – „Und wann haben Sie es gemerkt?“", "„Gestern Abend – und heute Morgen nochmal.“"),
+        new("„Herr Doktor, was muss ich tun, um 100 zu werden?“ – „Rauchen Sie?“ – „Nein.“ – „Trinken Sie?“ – „Nein.“ – „Frauen? Partys?“ – „Nein.“", "„Und wozu wollen Sie dann 100 werden?“"),
+
+        // ---- Schwarzer Humor ----
+        new("Ich möchte mal friedlich im Schlaf sterben, so wie mein Opa.", "Nicht schreiend wie die Fahrgäste in seinem Bus."),
+        new("„Herr Doktor, wie lange habe ich noch?“ – „Zehn.“ – „Zehn was? Jahre? Monate?“", "„Neun … acht … sieben …“"),
+        new("„Herr Doktor, ich habe nur noch 59 Sekunden zu leben!“", "„Moment, ich bin gleich bei Ihnen.“"),
+        new("Der Arzt: „Ich habe zwei Nachrichten. Sie haben Krebs – und Alzheimer.“", "Der Patient: „Na, Hauptsache kein Krebs!“"),
+        new("Was sagt der Bestatter zum Arzt?", "„Danke für die gute Zusammenarbeit!“"),
+        new("Der Bestatter fragt: „Möchten Sie Ihre Frau verbrennen oder begraben lassen?“", "„Machen Sie beides. Sicher ist sicher.“"),
+        new("Wie nennt man eine Frau, die immer weiß, wo ihr Mann nachts ist?", "Witwe."),
+        new("Was ist ein Mann in Salzsäure?", "Ein gelöstes Problem."),
+        new("Warum stehen um Friedhöfe eigentlich Mauern?", "Weil alle da rein wollen."),
+        new("Treffen sich zwei Jäger.", "Beide tot."),
+        new("Der Sensenmann klingelt bei einer alten Dame. Sie seufzt: „Ich bin bereit.“", "Er: „Danke, ich wollte nur zu Ihrem Wellensittich.“"),
+        new("„Papa, darf ich mit zu Opas Beerdigung?“", "„Nein. Opa kommt ja auch nicht zu deiner.“"),
+        new("Was ist grün und hüpft im Mixer?", "Nicht mehr lange."),
+        new("Was ist schwarz und sitzt in der Ecke?", "Ein Kind, das mit der Steckdose gespielt hat."),
+        new("Zwei Kannibalen essen einen Clown. Fragt der eine:", "„Schmeckt der für dich auch so komisch?“"),
+        new("Ein Kannibale kommt zu spät zum Abendessen.", "Alle zeigen ihm die kalte Schulter."),
+        new("Wie nennt man einen Kannibalen, der seine Eltern gegessen hat?", "Waisenkind."),
+        new("„Mama, Mama, ich mag meinen Bruder nicht!“", "„Halt die Klappe und iss, was auf den Tisch kommt.“"),
+        new("„Mama, Mama, warum laufe ich immer im Kreis?“", "„Halt die Klappe, sonst nagle ich dir den anderen Fuß auch noch fest!“"),
+        new("„Mama, Mama, ich will nicht nach Amerika!“", "„Halt die Klappe und schwimm weiter.“"),
+        new("„Papa, Papa, was ist ein Werwolf?“", "„Sei still und kämm dir das Gesicht.“"),
     ];
 
-    /// <summary>Der Witz für einen Tag: an aufeinanderfolgenden Tagen der Reihe nach durch die Sammlung.</summary>
-    public static Joke For(DateOnly day) => All[day.DayNumber % All.Count];
+    // Schrittweite durch die Sammlung: teilerfremd zur Anzahl, so kommt jeder Witz genau einmal dran,
+    // aber nicht in der Reihenfolge der Liste (sonst kämen gleichartige Witze tagelang am Stück).
+    private static readonly int Step = StepFor(All.Count);
+
+    /// <summary>Der Witz für einen Tag; erst nach <c>All.Count</c> Tagen wiederholt sich einer.</summary>
+    public static Joke For(DateOnly day) => All[(int)((long)day.DayNumber * Step % All.Count)];
+
+    private static int StepFor(int count)
+    {
+        int step = Math.Max(1, (int)(count * 0.618));   // etwa goldener Schnitt: springt weit durch die Liste
+        while (Gcd(step, count) != 1) step++;
+        return step;
+    }
+
+    private static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
 }

@@ -21,6 +21,20 @@ public class JokeBookTests
     }
 
     [Fact]
+    public void ConsecutiveDays_AreNotNeighboursInTheList()
+    {
+        var start = new DateOnly(2026, 12, 1);
+        for (int i = 0; i < JokeBook.All.Count; i++)
+        {
+            int today = IndexOf(JokeBook.For(start.AddDays(i)));
+            int tomorrow = IndexOf(JokeBook.For(start.AddDays(i + 1)));
+            Assert.True(Math.Abs(today - tomorrow) > 1, $"Tag {i}: {today} -> {tomorrow}");
+        }
+
+        static int IndexOf(Joke joke) => JokeBook.All.ToList().IndexOf(joke);
+    }
+
+    [Fact]
     public void AllJokes_HaveSetupAndPunchline_AndAreUnique()
     {
         Assert.All(JokeBook.All, joke =>
